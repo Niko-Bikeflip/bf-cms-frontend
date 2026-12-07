@@ -203,7 +203,16 @@
       "masked": "Hidden value",
       "yes": "Yes",
       "no": "No",
-      "moreImages": "+{count}"
+      "moreImages": "+{count}",
+      "noImages": "No images"
+    },
+    "media": {
+      "main": "Main",
+      "open": "Open {name}",
+      "previous": "Previous image",
+      "next": "Next image",
+      "position": "{current} of {total}",
+      "original": "Open original"
     },
     "inputs": {
       "none": "None",

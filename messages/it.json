@@ -203,7 +203,16 @@
       "masked": "Valore nascosto",
       "yes": "Sì",
       "no": "No",
-      "moreImages": "+{count}"
+      "moreImages": "+{count}",
+      "noImages": "Nessuna immagine"
+    },
+    "media": {
+      "main": "Principale",
+      "open": "Apri {name}",
+      "previous": "Immagine precedente",
+      "next": "Immagine successiva",
+      "position": "{current} di {total}",
+      "original": "Apri originale"
     },
     "inputs": {
       "none": "Nessuno",

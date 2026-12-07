@@ -26,6 +26,7 @@ import type { Notification } from "@/features/notifications/types";
 import type { LiveSettings } from "@/features/live/types";
 
 import type { components } from "./schema";
+import type { MediaItem } from "./types";
 
 type Schemas = components["schemas"];
 
@@ -50,4 +51,5 @@ export type SchemaChecks = [
   Fits<Schemas["Job"], Omit<Job, "result">>,
   Fits<Schemas["Notification"], Notification>,
   Fits<Schemas["LiveSettings"], LiveSettings>,
+  Fits<Schemas["MediaItem"], MediaItem>,
 ];

@@ -5,6 +5,7 @@ import { CheckIcon, ExternalLinkIcon, EyeOffIcon, FileIcon, MinusIcon, XIcon } f
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "cn";
 
+import { MediaGallery } from "@/components/resource/media-gallery";
 import { RichText } from "@/components/rich-text";
 import { StatusBadge } from "@/components/status-badge";
 import { useFormat } from "@/i18n/use-format";
@@ -12,6 +13,7 @@ import {
   isMasked,
   isMoney,
   isReference,
+  type MediaItem,
   type RecordId,
   type StoredFile,
   type StoredImage,
@@ -80,6 +82,10 @@ export function FieldValue({ field, value, variant = "cell", onOpenRecord }: Fie
   const t = useTranslations("resources.values");
   const isCell = variant === "cell";
 
+  // A record without files says so; a dash would read as "not loaded".
+  if (field.type === "images" && Array.isArray(value) && value.length === 0) {
+    return <span className="text-muted-foreground">{t("noImages")}</span>;
+  }
   if (isEmptyValue(value)) return <Empty />;
 
   // A sensitive value is always masked, whatever its type.
@@ -289,13 +295,7 @@ export function FieldValue({ field, value, variant = "cell", onOpenRecord }: Fie
       return <Thumbnails images={[value as StoredImage]} isCell={isCell} more={(count) => t("moreImages", { count })} />;
 
     case "images":
-      return (
-        <Thumbnails
-          images={[...(value as StoredImage[])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))}
-          isCell={isCell}
-          more={(count) => t("moreImages", { count })}
-        />
-      );
+      return <MediaGallery items={value as MediaItem[]} />;
 
     case "relation_one":
     case "admin": {

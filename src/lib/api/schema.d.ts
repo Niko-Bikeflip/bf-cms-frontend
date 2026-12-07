@@ -1538,6 +1538,19 @@ export interface components {
             amount: number;
             currency: string;
         };
+        MediaItem: {
+            id: number;
+            position: number;
+            /** Format: uri */
+            url: string;
+            /** Format: uri */
+            thumb_url: string;
+            file_name: string;
+            mime_type: string | null;
+            size: number;
+            is_image: boolean;
+            main: boolean;
+        };
         Translated: {
             [key: string]: string | null;
         };
@@ -2028,7 +2041,7 @@ export interface components {
         AuditEntry: {
             id: number;
             /** @enum {unknown} */
-            event: "record.created" | "record.updated" | "record.deleted" | "record.restored" | "action.run" | "action.queued" | "sensitive.revealed" | "export.requested" | "export.downloaded" | "note.added" | "note.updated" | "note.deleted" | "note.pinned" | "note.unpinned" | "assignment.assigned" | "assignment.unassigned" | "assignment.bulk_queued" | "task.taken" | "task.assigned" | "task.status_changed" | "task.dismissed" | "account.task_queue_changed" | "assistant.conversation_started" | "assistant.message_sent" | "assistant.tool_called" | "assistant.conversation_deleted" | "mcp.token_created" | "mcp.token_revoked" | "mcp.tool_called" | "auth.login" | "auth.logout" | "auth.session_revoked" | "auth.two_factor_enrolled" | "auth.two_factor_reset" | "auth.recovery_codes_regenerated" | "account.language_changed" | "account.view_saved" | "account.view_deleted" | "account.dashboard_saved" | "account.dashboard_deleted" | "access.role_created" | "access.role_updated" | "access.role_deleted" | "access.roles_assigned" | "access.overrides_changed";
+            event: "record.created" | "record.updated" | "record.deleted" | "record.restored" | "action.run" | "action.queued" | "sensitive.revealed" | "sensitive.media_viewed" | "export.requested" | "export.downloaded" | "note.added" | "note.updated" | "note.deleted" | "note.pinned" | "note.unpinned" | "assignment.assigned" | "assignment.unassigned" | "assignment.bulk_queued" | "task.taken" | "task.assigned" | "task.status_changed" | "task.dismissed" | "account.task_queue_changed" | "assistant.conversation_started" | "assistant.message_sent" | "assistant.tool_called" | "assistant.conversation_deleted" | "mcp.token_created" | "mcp.token_revoked" | "mcp.tool_called" | "auth.login" | "auth.logout" | "auth.session_revoked" | "auth.two_factor_enrolled" | "auth.two_factor_reset" | "auth.recovery_codes_regenerated" | "account.language_changed" | "account.view_saved" | "account.view_deleted" | "account.dashboard_saved" | "account.dashboard_deleted" | "access.role_created" | "access.role_updated" | "access.role_deleted" | "access.roles_assigned" | "access.overrides_changed";
             event_label: string;
             admin: {
                 id: number;
@@ -3702,6 +3715,7 @@ export interface components {
             id: number | string;
             archived_message_thread?: components["schemas"]["Reference"] | null;
             user?: components["schemas"]["Reference"] | null;
+            attachments?: components["schemas"]["MediaItem"][];
             text?: string | null;
             offer?: components["schemas"]["Reference"] | null;
             is_hidden?: boolean | null;
@@ -3780,6 +3794,7 @@ export interface components {
             condition?: ("NEW" | "ALMOST_NEW" | "FAIR" | "USED" | "REFURBISHED") | null;
             color?: components["schemas"]["Reference"] | null;
             gender?: ("UNISEX" | "WOMEN" | "KIDS") | null;
+            images?: components["schemas"]["MediaItem"][];
             main_image?: number | null;
             main_image_id?: number | null;
             uid?: string | null;
@@ -3881,6 +3896,7 @@ export interface components {
             gender?: ("UNISEX" | "WOMEN") | null;
             original_price?: components["schemas"]["Money"] | null;
             product_ids?: unknown;
+            images?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -3933,6 +3949,7 @@ export interface components {
             lead_paragraph?: components["schemas"]["Translated"];
             text?: components["schemas"]["Translated"];
             redirect_url?: components["schemas"]["Translated"];
+            image?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -3995,6 +4012,7 @@ export interface components {
             tax_number?: components["schemas"]["Masked"] | null;
             vat_number?: components["schemas"]["Masked"] | null;
             codice?: components["schemas"]["Masked"] | null;
+            images?: components["schemas"]["MediaItem"][];
             main_image?: number | null;
             opening_hours?: unknown;
             description?: string | null;
@@ -4340,6 +4358,7 @@ export interface components {
             pickup_date_end_time?: string | null;
             easy_lox_id?: string | null;
             complaint?: string | null;
+            packaging_proof?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             handover?: ("DELIVERY" | "PICKUP") | null;
@@ -4370,6 +4389,7 @@ export interface components {
             clothing_size?: components["schemas"]["Reference"] | null;
             condition?: ("NEW" | "NEW_WITH_TAGS" | "VERY_GOOD" | "GOOD" | "FAIR") | null;
             color?: components["schemas"]["Reference"] | null;
+            images?: components["schemas"]["MediaItem"][];
             main_image?: number | null;
             main_image_id?: number | null;
             description?: string | null;
@@ -4522,6 +4542,7 @@ export interface components {
             status?: ("OPENED" | "IN_PROGRESS" | "COMPLETED") | null;
             type?: ("BUYER" | "SELLER") | null;
             severity_rating?: ("URGENT" | "HIGH" | "MEDIUM" | "LOW") | null;
+            images?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -4539,6 +4560,7 @@ export interface components {
             size?: components["schemas"]["Reference"] | null;
             condition?: ("NEW" | "ALMOST_NEW" | "USED" | "REFURBISHED") | null;
             color?: components["schemas"]["Reference"] | null;
+            images?: components["schemas"]["MediaItem"][];
             main_image?: number | null;
             main_image_id?: number | null;
             description?: string | null;
@@ -4705,6 +4727,7 @@ export interface components {
             description?: components["schemas"]["Translated"];
             discipline?: components["schemas"]["Reference"] | null;
             position?: number | null;
+            image?: components["schemas"]["MediaItem"][];
             assignee?: components["schemas"]["Reference"] | null;
         };
         Record_disciplines: {
@@ -5002,6 +5025,7 @@ export interface components {
             id: number | string;
             message_thread?: components["schemas"]["Reference"] | null;
             user?: components["schemas"]["Reference"] | null;
+            attachments?: components["schemas"]["MediaItem"][];
             text?: string | null;
             offer?: components["schemas"]["Reference"] | null;
             is_hidden?: boolean | null;
@@ -5530,6 +5554,7 @@ export interface components {
             meta_title?: components["schemas"]["Translated"];
             meta_description?: components["schemas"]["Translated"];
             links?: components["schemas"]["TranslatedJson"];
+            images?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -5774,6 +5799,7 @@ export interface components {
         };
         Record_users: {
             id: number | string;
+            photo?: components["schemas"]["MediaItem"][];
             name?: string | null;
             email?: components["schemas"]["Masked"] | null;
             phone_number?: components["schemas"]["Masked"] | null;
@@ -6674,7 +6700,7 @@ export interface operations {
         parameters: {
             query?: {
                 admin_id?: number;
-                event?: "record.created" | "record.updated" | "record.deleted" | "record.restored" | "action.run" | "action.queued" | "sensitive.revealed" | "export.requested" | "export.downloaded" | "note.added" | "note.updated" | "note.deleted" | "note.pinned" | "note.unpinned" | "assignment.assigned" | "assignment.unassigned" | "assignment.bulk_queued" | "task.taken" | "task.assigned" | "task.status_changed" | "task.dismissed" | "account.task_queue_changed" | "assistant.conversation_started" | "assistant.message_sent" | "assistant.tool_called" | "assistant.conversation_deleted" | "mcp.token_created" | "mcp.token_revoked" | "mcp.tool_called" | "auth.login" | "auth.logout" | "auth.session_revoked" | "auth.two_factor_enrolled" | "auth.two_factor_reset" | "auth.recovery_codes_regenerated" | "account.language_changed" | "account.view_saved" | "account.view_deleted" | "account.dashboard_saved" | "account.dashboard_deleted" | "access.role_created" | "access.role_updated" | "access.role_deleted" | "access.roles_assigned" | "access.overrides_changed";
+                event?: "record.created" | "record.updated" | "record.deleted" | "record.restored" | "action.run" | "action.queued" | "sensitive.revealed" | "sensitive.media_viewed" | "export.requested" | "export.downloaded" | "note.added" | "note.updated" | "note.deleted" | "note.pinned" | "note.unpinned" | "assignment.assigned" | "assignment.unassigned" | "assignment.bulk_queued" | "task.taken" | "task.assigned" | "task.status_changed" | "task.dismissed" | "account.task_queue_changed" | "assistant.conversation_started" | "assistant.message_sent" | "assistant.tool_called" | "assistant.conversation_deleted" | "mcp.token_created" | "mcp.token_revoked" | "mcp.tool_called" | "auth.login" | "auth.logout" | "auth.session_revoked" | "auth.two_factor_enrolled" | "auth.two_factor_reset" | "auth.recovery_codes_regenerated" | "account.language_changed" | "account.view_saved" | "account.view_deleted" | "account.dashboard_saved" | "account.dashboard_deleted" | "access.role_created" | "access.role_updated" | "access.role_deleted" | "access.roles_assigned" | "access.overrides_changed";
                 resource?: string;
                 record_id?: string;
                 request_id?: string;

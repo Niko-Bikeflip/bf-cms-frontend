@@ -57,6 +57,23 @@ export interface StoredImage {
   alt: string | null;
 }
 
+/** One file of an `images` field (`field-types.md`, Images). Only on the record detail. */
+export interface MediaItem {
+  id: number;
+  /** Order as the marketplace shows them, from 0. */
+  position: number;
+  url: string;
+  /** The original when no thumbnail was made. */
+  thumb_url: string;
+  file_name: string;
+  mime_type: string | null;
+  size: number;
+  /** `false` for a file that is not a picture (a message attachment). */
+  is_image: boolean;
+  /** An ad's main image; `false` everywhere else. */
+  main: boolean;
+}
+
 /** `meta` of feeds without a total (history, notes, notifications). */
 export interface PageMeta {
   page: number;

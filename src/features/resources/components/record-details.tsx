@@ -37,7 +37,9 @@ export function RecordDetails({ contract, record, inline, onOpenRecord, onRunAct
       {contract.detail.sections.map((section) => {
         const fields = section.fields
           .map((name) => getField(contract, name))
-          .filter((field): field is Field => field !== undefined && field.type !== "relation_many");
+          .filter((field): field is Field => field !== undefined && field.type !== "relation_many")
+          // Files the record does not carry (an extra permission is missing) are not shown at all.
+          .filter((field) => field.type !== "images" || getValue(record.data, field.name) !== undefined);
         if (fields.length === 0) return null;
         return (
           <section key={section.key} aria-labelledby={`section-${section.key}`}>

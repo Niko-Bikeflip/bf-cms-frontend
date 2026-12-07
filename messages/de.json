@@ -203,7 +203,16 @@
       "masked": "Verborgener Wert",
       "yes": "Ja",
       "no": "Nein",
-      "moreImages": "+{count}"
+      "moreImages": "+{count}",
+      "noImages": "Keine Bilder"
+    },
+    "media": {
+      "main": "Hauptbild",
+      "open": "{name} öffnen",
+      "previous": "Vorheriges Bild",
+      "next": "Nächstes Bild",
+      "position": "{current} von {total}",
+      "original": "Original öffnen"
     },
     "inputs": {
       "none": "Keine Auswahl",
