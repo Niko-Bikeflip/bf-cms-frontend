@@ -219,7 +219,16 @@
       "edit": "Modifica {label}",
       "change": "Cambia {label}",
       "saving": "Salvataggio…",
-      "conflict": "Qualcun altro ha modificato questo record, quindi non è stato salvato nulla. È stato ricaricato: controlla il valore e riprova."
+      "conflict": "Qualcun altro ha modificato questo record, quindi non è stato salvato nulla. È stato ricaricato: controlla il valore e riprova.",
+      "status": {
+        "unsaved": "Modifiche non salvate",
+        "unsavedHint": "Viene salvato quando esci dal campo o premi Invio.",
+        "saved": "Salvato",
+        "savedHint": "Tutte le modifiche a questo record sono salvate.",
+        "error": "Non salvato",
+        "errorTitle": "Queste modifiche non sono state salvate",
+        "reason": "{label}: {reason}"
+      }
     },
     "pickers": {
       "me": "Io",

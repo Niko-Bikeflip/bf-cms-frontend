@@ -219,7 +219,16 @@
       "edit": "Editar {label}",
       "change": "Cambiar {label}",
       "saving": "Guardando…",
-      "conflict": "Otra persona ha cambiado este registro, por lo que no se ha guardado nada. Se ha vuelto a cargar: revisa el valor e inténtalo de nuevo."
+      "conflict": "Otra persona ha cambiado este registro, por lo que no se ha guardado nada. Se ha vuelto a cargar: revisa el valor e inténtalo de nuevo.",
+      "status": {
+        "unsaved": "Cambios sin guardar",
+        "unsavedHint": "Se guarda al salir del campo o al pulsar Intro.",
+        "saved": "Guardado",
+        "savedHint": "Todos los cambios de este registro están guardados.",
+        "error": "No guardado",
+        "errorTitle": "Estos cambios no se han guardado",
+        "reason": "{label}: {reason}"
+      }
     },
     "pickers": {
       "me": "Yo",

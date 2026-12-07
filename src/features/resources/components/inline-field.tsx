@@ -13,30 +13,15 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { localeNames, locales } from "@/i18n/config";
 import { getApiErrorCode, isApiError } from "@/lib/api/client";
-import { useErrorToast } from "@/lib/api/use-error-message";
+import { useErrorMessage, useErrorToast } from "@/lib/api/use-error-message";
 import { isMasked, isMoney, type RecordId } from "@/lib/api/types";
 
 import { getAction } from "../lib/contract";
+import { saveTrigger } from "../lib/inline-save";
 import { isSameValue, toInputValue } from "../lib/input-values";
 import { useSaveInlineField } from "../mutations";
 import type { Action, Contract, Field, InlineField, RecordDetail } from "../types";
-
-/** Types typed into one input: saved on blur or Enter, dropped on Escape. */
-const TYPED: ReadonlySet<Field["type"]> = new Set([
-  "text",
-  "email",
-  "phone",
-  "url",
-  "slug",
-  "number",
-  "money",
-  "date",
-  "datetime",
-  "country",
-]);
-
-/** Types picked from a list: saved as soon as a value is picked. */
-const PICKED: ReadonlySet<Field["type"]> = new Set(["enum", "locale"]);
+import { useInlineSaveReport } from "./inline-save-status";
 
 /** `""` stands for "no value" in a select. */
 const NONE = "";
@@ -61,8 +46,9 @@ export interface InlineFieldProps {
  * One field that can be changed in place, in a list cell or on the detail page
  * (`field-types.md` section 5, Inline fields). There is no submit button per field:
  *
- * - `mode: "field"` saves that one field on blur, Enter or pick. A validation error stays
- *   on the field; any other failure puts the old value back.
+ * - `mode: "field"` saves that one field when its type says so (`saveTrigger`): a typed
+ *   value on blur or Enter, a picked one at once. A validation error stays on the field;
+ *   any other failure puts the old value back.
  * - `mode: "action"` picks the new value and hands it to the action dialog, which asks for
  *   the preview, reason and confirmation the action needs.
  * - `mode: "result"` is read-only: the backend fills it when `filled_from` is saved.
@@ -86,7 +72,7 @@ export function InlineFieldControl(props: InlineFieldProps) {
     return <ActionBound {...props} action={action} />;
   }
 
-  const supported = TYPED.has(field.type) || PICKED.has(field.type) || field.type === "boolean";
+  const supported = saveTrigger(field.type) !== null;
   const allowed = field.editable && !field.via && field.config.create_only !== true && !contract.writes_require_reason;
   if (!supported || !allowed || (record && !record.meta.abilities.update)) return readOnly;
   return <Editable {...props} />;
@@ -137,7 +123,21 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
   const t = useTranslations("resources.inline");
   const tInputs = useTranslations("resources.inputs");
   const toastError = useErrorToast();
-  const save = useSaveInlineField(contract.key);
+  const errorMessage = useErrorMessage();
+  const trigger = saveTrigger(field.type);
+  // On a detail page the record's indicator follows the save; in a list nobody listens.
+  const report = useInlineSaveReport();
+  const save = useSaveInlineField(contract.key, {
+    onStart: (saved) => report(saved, { saving: true, error: null }),
+    onSaved: (saved) => report(saved, { saving: false }),
+    onFailed: (saved, error) =>
+      report(saved, {
+        saving: false,
+        error:
+          (isApiError(error) && error.code === "validation_failed" ? error.fields[saved.name]?.[0] : undefined) ??
+          (getApiErrorCode(error) === "stale_record" ? t("conflict") : errorMessage(error)),
+      }),
+  });
   const shown = toInputValue(field, value);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<unknown>(shown);
@@ -146,9 +146,16 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
   const wrapper = useRef<HTMLDivElement>(null);
   const picked = useRef(false);
 
+  // Unsaved from the first change, not only once the field is left.
+  const dirty = editing && trigger === "commit" && !isSameValue(draft === "" ? null : draft, shown);
+  useEffect(() => {
+    report(field, { dirty });
+    return () => report(field, { dirty: false });
+  }, [report, field, dirty]);
+
   useEffect(() => {
     if (!editing) return;
-    const input = wrapper.current?.querySelector("input");
+    const input = wrapper.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
     input?.focus();
     if (input?.type === "text" || input?.type === "url" || input?.type === "email" || input?.type === "tel") input.select();
   }, [editing]);
@@ -158,10 +165,16 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
     setRefused(null);
     picked.current = false;
     setEditing(true);
+    report(field, { error: null });
   };
-  const cancel = () => {
+  const close = () => {
     setEditing(false);
     setRefused(null);
+  };
+  /** Gives the edit up; a failure of this field is no longer waiting for a fix. */
+  const cancel = () => {
+    close();
+    report(field, { error: null });
   };
 
   const commit = (next: unknown) => {
@@ -171,17 +184,17 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
     save.mutate(
       { id: recordId, field, value: normalized, shown, version: record?.meta.version },
       {
-        onSuccess: cancel,
+        onSuccess: close,
         onError: (error) => {
           const message = isApiError(error) && error.code === "validation_failed" ? error.fields[field.name]?.[0] : undefined;
-          if (message && TYPED.has(field.type)) {
+          if (message && trigger === "commit") {
             // The value is wrong, not the save: keep it in the field with the reason.
             setRefused({ message, draft: next });
             setEditing(true);
             return;
           }
-          // Anything else puts the old value back.
-          cancel();
+          // Anything else puts the old value back; the indicator keeps the reason.
+          close();
           if (getApiErrorCode(error) === "stale_record") toast.error(t("conflict"));
           else toastError(error);
         },
@@ -209,7 +222,7 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
     );
   }
 
-  if (PICKED.has(field.type)) {
+  if (trigger === "change") {
     const choices =
       field.type === "locale"
         ? locales.map((code) => ({ value: code as string, label: localeNames[code] }))
@@ -265,7 +278,8 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
       onClick={contained.onClick}
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (event.key === "Enter") {
+        // In a long text Enter is a new line; Ctrl/Cmd+Enter saves.
+        if (event.key === "Enter" && (field.type !== "long_text" || event.metaKey || event.ctrlKey)) {
           event.preventDefault();
           commit(draft);
         } else if (event.key === "Escape") {
@@ -286,7 +300,10 @@ function Editable({ contract, field, recordId, value, record, variant, onOpenRec
           value={draft}
           invalid={refused !== null}
           currency={isMoney(value) ? value.currency : null}
-          onChange={setDraft}
+          onChange={(next) => {
+            setDraft(next);
+            report(field, { error: null });
+          }}
         />
         {spinner}
       </span>

@@ -21,6 +21,13 @@ interface SaveInlineInput {
   version?: string;
 }
 
+/** Told where a save stands, also after the field that started it has left the screen. */
+export interface InlineSaveWatch {
+  onStart: (field: Field) => void;
+  onSaved: (field: Field) => void;
+  onFailed: (field: Field, error: unknown) => void;
+}
+
 /**
  * Saves one field edited in place: a `PATCH` of only that field with the record version in
  * `If-Match` (`field-types.md` section 5, Inline fields).
@@ -30,7 +37,7 @@ interface SaveInlineInput {
  * like a version the API refuses. The saved record goes straight into the cached lists, so
  * fields the save filled in (`filled_from`) show at once.
  */
-export function useSaveInlineField(resource: string) {
+export function useSaveInlineField(resource: string, watch?: InlineSaveWatch) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateRecord(resource);
 
@@ -47,7 +54,9 @@ export function useSaveInlineField(resource: string) {
       }
       return updateRecord(resource, id, ifMatch, { [field.name]: value === "" ? null : value });
     },
-    onSuccess: (record, { id }) => {
+    onMutate: ({ field }) => watch?.onStart(field),
+    onSuccess: (record, { id, field }) => {
+      watch?.onSaved(field);
       queryClient.setQueryData(resourceKeys.detail(resource, id), record);
       queryClient.setQueriesData<RecordList>({ queryKey: resourceKeys.lists(resource) }, (list) =>
         list && {
@@ -63,6 +72,9 @@ export function useSaveInlineField(resource: string) {
       void invalidate(id);
     },
     // Also after a failure: a stale row has to be reloaded.
-    onError: (_error, { id }) => void invalidate(id),
+    onError: (error, { id, field }) => {
+      watch?.onFailed(field, error);
+      void invalidate(id);
+    },
   });
 }

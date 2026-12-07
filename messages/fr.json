@@ -219,7 +219,16 @@
       "edit": "Modifier {label}",
       "change": "Changer {label}",
       "saving": "Enregistrement…",
-      "conflict": "Quelqu’un d’autre a modifié cet enregistrement, rien n’a donc été enregistré. Il a été rechargé : vérifiez la valeur et réessayez."
+      "conflict": "Quelqu’un d’autre a modifié cet enregistrement, rien n’a donc été enregistré. Il a été rechargé : vérifiez la valeur et réessayez.",
+      "status": {
+        "unsaved": "Modifications non enregistrées",
+        "unsavedHint": "Enregistré lorsque vous quittez le champ ou appuyez sur Entrée.",
+        "saved": "Enregistré",
+        "savedHint": "Toutes les modifications de cet enregistrement sont enregistrées.",
+        "error": "Non enregistré",
+        "errorTitle": "Ces modifications n’ont pas été enregistrées",
+        "reason": "{label} : {reason}"
+      }
     },
     "pickers": {
       "me": "Moi",

@@ -219,7 +219,16 @@
       "edit": "{label} bearbeiten",
       "change": "{label} ändern",
       "saving": "Wird gespeichert…",
-      "conflict": "Jemand anderes hat diesen Datensatz geändert, deshalb wurde nichts gespeichert. Er wurde neu geladen: Prüfe den Wert und versuche es erneut."
+      "conflict": "Jemand anderes hat diesen Datensatz geändert, deshalb wurde nichts gespeichert. Er wurde neu geladen: Prüfe den Wert und versuche es erneut.",
+      "status": {
+        "unsaved": "Ungespeicherte Änderungen",
+        "unsavedHint": "Wird gespeichert, wenn du das Feld verlässt oder Enter drückst.",
+        "saved": "Gespeichert",
+        "savedHint": "Alle Änderungen an diesem Datensatz sind gespeichert.",
+        "error": "Nicht gespeichert",
+        "errorTitle": "Diese Änderungen wurden nicht gespeichert",
+        "reason": "{label}: {reason}"
+      }
     },
     "pickers": {
       "me": "Ich",

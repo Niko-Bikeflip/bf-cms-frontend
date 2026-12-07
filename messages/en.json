@@ -219,7 +219,16 @@
       "edit": "Edit {label}",
       "change": "Change {label}",
       "saving": "Saving…",
-      "conflict": "Someone else changed this record, so nothing was saved. It has been reloaded: check the value and try again."
+      "conflict": "Someone else changed this record, so nothing was saved. It has been reloaded: check the value and try again.",
+      "status": {
+        "unsaved": "Unsaved changes",
+        "unsavedHint": "Saved when you leave the field or press Enter.",
+        "saved": "Saved",
+        "savedHint": "Every change on this record is saved.",
+        "error": "Not saved",
+        "errorTitle": "These changes were not saved",
+        "reason": "{label}: {reason}"
+      }
     },
     "pickers": {
       "me": "Me",

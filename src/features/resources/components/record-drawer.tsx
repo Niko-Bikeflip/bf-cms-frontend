@@ -31,6 +31,7 @@ import type { Action, Contract, InlineField, RecordDetail, RecordScreenProps, Sc
 import { ActionDialog, type ActionRun } from "@/components/resource/action-dialog";
 import { AssigneeControl } from "./assignee-control";
 import { HistoryPanel } from "./history-panel";
+import { InlineSaveIndicator, InlineSaveStatusProvider } from "./inline-save-status";
 import { NotesPanel } from "./notes-panel";
 import { RecordDetails } from "./record-details";
 import { RecordForm } from "./record-form";
@@ -207,6 +208,8 @@ function RecordContent({ contract, record, view, onClose, onOpenRecord, tabActio
     .map((key) => getAction(contract, key))
     .filter((action): action is Action => action !== undefined && action.scope !== "standalone" && action.scope !== "many")
     .sort((a, b) => Number(tabActions?.includes(b.key) ?? false) - Number(tabActions?.includes(a.key) ?? false));
+  // Only where a field of the tab is saved in place: an action or a filled-in value is not.
+  const savesInline = !meta.trashed && (inline?.some((entry) => entry.mode === "field" && entry.editable) ?? false);
   const everyday = actions.filter((action) => !action.dangerous && action.tone !== "danger");
   const dangerous = actions.filter((action) => action.dangerous || action.tone === "danger");
 
@@ -221,13 +224,15 @@ function RecordContent({ contract, record, view, onClose, onOpenRecord, tabActio
     });
 
   return (
-    <>
+    <InlineSaveStatusProvider>
       <SheetHeader className="gap-3 border-b px-5 pt-5 pb-4 pr-14 sm:px-7">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
             {contract.label_singular} <span className="text-foreground normal-case">#{String(data.id)}</span>
           </span>
           {meta.trashed ? <StatusBadge label={t("deleted")} tone="danger" /> : null}
+          {/* In the header, which does not scroll: the same place on every record that has it. */}
+          {savesInline ? <InlineSaveIndicator className="ml-auto" /> : null}
         </div>
         <SheetTitle className="text-xl leading-tight font-semibold tracking-tight break-words sm:text-2xl">
           {title}
@@ -410,7 +415,7 @@ function RecordContent({ contract, record, view, onClose, onOpenRecord, tabActio
         onOpenChange={setConfirmDelete}
         onDeleted={contract.soft_deletes ? undefined : onClose}
       />
-    </>
+    </InlineSaveStatusProvider>
   );
 }
 
