@@ -204,7 +204,8 @@
       "yes": "Yes",
       "no": "No",
       "moreImages": "+{count}",
-      "noImages": "No images"
+      "noImages": "No images",
+      "linkTo": "{label}: opens {address}"
     },
     "media": {
       "main": "Main",

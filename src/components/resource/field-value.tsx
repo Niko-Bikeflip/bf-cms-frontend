@@ -8,6 +8,7 @@ import { cn } from "cn";
 import { MediaGallery } from "@/components/resource/media-gallery";
 import { RichText } from "@/components/rich-text";
 import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { useFormat } from "@/i18n/use-format";
 import {
   isMasked,
@@ -224,6 +225,25 @@ export function FieldValue({ field, value, variant = "cell", onOpenRecord }: Fie
     case "url": {
       const url = String(value);
       if (!/^https?:\/\//i.test(url)) return <Text value={url} isCell={isCell} />;
+      const address = url.replace(/^https?:\/\//i, "");
+      // A link with a label of its own is a small grey button: the address would only be noise.
+      const label = typeof field.config.link_label === "string" ? field.config.link_label.trim() : "";
+      if (label) {
+        return (
+          <a
+            href={url}
+            target={field.config.external === false ? undefined : "_blank"}
+            rel="noopener noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            aria-label={t("linkTo", { label, address })}
+            title={address}
+            className={buttonVariants({ variant: "secondary", size: "xs" })}
+          >
+            {label}
+            <ExternalLinkIcon aria-hidden data-icon="inline-end" className="opacity-60" />
+          </a>
+        );
+      }
       return (
         <a
           href={url}
@@ -232,7 +252,7 @@ export function FieldValue({ field, value, variant = "cell", onOpenRecord }: Fie
           onClick={(event) => event.stopPropagation()}
           className={cn(linkClass, "inline-flex min-w-0 items-center gap-1")}
         >
-          <Text value={url.replace(/^https?:\/\//i, "")} isCell={isCell} />
+          <Text value={address} isCell={isCell} />
           <ExternalLinkIcon aria-hidden className="size-3 shrink-0 opacity-60" />
         </a>
       );

@@ -858,6 +858,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resources/{resource}/export-marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark or unmark up to 1000 records for export at once. Records that do not exist or are outside your scope are listed in missing */
+        post: operations["cms.resources.export-marks.bulk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/resources/{resource}/exports": {
         parameters: {
             query?: never;
@@ -976,6 +993,24 @@ export interface paths {
         post?: never;
         /** Remove the assignment of a record */
         delete: operations["cms.resources.records.assignment.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{resource}/records/{record}/export-mark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark a record for export. The mark is personal: only the admin who set it sees it, in the marked_for_export field and filter */
+        put: operations["cms.resources.records.export-mark.update"];
+        post?: never;
+        /** Remove your own export mark from a record */
+        delete: operations["cms.resources.records.export-mark.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1692,6 +1727,7 @@ export interface components {
                 viewable: boolean;
                 count: number | null;
             }[];
+            screen: string | null;
             missing_translations: {
                 [key: string]: string[];
             };
@@ -2366,6 +2402,10 @@ export interface components {
             history: {
                 types: string[];
             };
+            export_marks: {
+                enabled: boolean;
+                field: string | null;
+            };
         };
         GlobalSearch: {
             query: string;
@@ -2981,6 +3021,9 @@ export interface components {
             label_locked?: boolean | null;
             reference_number?: string | null;
             external_id?: string | null;
+            force_today?: boolean | null;
+            is_tracked?: boolean | null;
+            warehouse?: ("BIKEFLIP" | "Wiechert") | null;
         };
         /** @description Body for creating a record. For an update send only the fields that change. */
         RecordInput_checkouts: {
@@ -3000,6 +3043,8 @@ export interface components {
             delivery_data?: unknown;
             box?: number | string | null;
             cart?: number | string | null;
+            trustpilot_seller_status?: ("NOT_SENT" | "SENT" | "BETTER_NOT_TO_SEND") | null;
+            trustpilot_buyer_status?: ("NOT_SENT" | "SENT" | "BETTER_NOT_TO_SEND") | null;
         };
         /** @description Body for creating a record. For an update send only the fields that change. */
         RecordInput_clothing_ads: {
@@ -4355,8 +4400,16 @@ export interface components {
             /** Format: date-time */
             updated_at?: string | null;
             ops?: components["schemas"]["Reference"] | null;
+            /** Format: date */
+            due_to?: string | null;
+            force_today?: boolean | null;
+            is_tracked?: boolean | null;
+            warehouse?: ("BIKEFLIP" | "Wiechert") | null;
+            courier_name?: string | null;
+            seller_tracking_link?: string | null;
             seller?: components["schemas"]["Reference"] | null;
             assignee?: components["schemas"]["Reference"] | null;
+            marked_for_export?: boolean | null;
         };
         Record_checkouts: {
             id: number | string;
@@ -4477,9 +4530,19 @@ export interface components {
             complaints?: components["schemas"]["Reference"] | null;
             /** Format: date-time */
             queue_delivered_at?: string | null;
+            category?: string | null;
+            seller_full_name?: string | null;
+            buyer_full_name?: string | null;
+            nova?: string | null;
+            tracking_link_box?: string | null;
+            tracking_link_order?: string | null;
+            shipment_ids?: string | null;
             seller?: components["schemas"]["Reference"] | null;
             shipments?: components["schemas"]["Reference"] | null;
+            trustpilot_seller_status?: ("NOT_SENT" | "SENT" | "BETTER_NOT_TO_SEND") | null;
+            trustpilot_buyer_status?: ("NOT_SENT" | "SENT" | "BETTER_NOT_TO_SEND") | null;
             assignee?: components["schemas"]["Reference"] | null;
+            marked_for_export?: boolean | null;
         };
         Record_clothing_ads: {
             id: number | string;
@@ -5351,6 +5414,7 @@ export interface components {
             codice_fiscale?: components["schemas"]["Masked"] | null;
             company_name?: string | null;
             additional_info?: string | null;
+            full_details?: string | null;
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -8956,6 +9020,87 @@ export interface operations {
             };
         };
     };
+    "cms.resources.export-marks.bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: (number | string)[];
+                    marked: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            marked: boolean;
+                            ids: string[];
+                            missing: string[];
+                            count: number;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     "cms.resources.exports.store": {
         parameters: {
             query?: never;
@@ -9843,6 +9988,134 @@ export interface operations {
             };
             /** @description Validation failed */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.export-mark.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            marked: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.export-mark.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            marked: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
                 headers: {
                     [name: string]: unknown;
                 };

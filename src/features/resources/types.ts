@@ -84,6 +84,8 @@ export interface FieldConfig {
   from?: string;
   // url
   external?: boolean;
+  /** The text to show instead of the address: the link is drawn as a small button. */
+  link_label?: string;
   // number
   min?: number;
   max?: number;
