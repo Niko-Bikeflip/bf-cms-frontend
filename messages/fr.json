@@ -1119,6 +1119,19 @@
         "frameTitle": "Étiquette d'expédition ({version})",
         "upload": "Téléverser l'étiquette"
       }
+    },
+    "operationsDetail": {
+      "loadFailed": "La page du checkout n'a pas pu être chargée",
+      "pickupWindow": "de {start} à {end}",
+      "openSource": "Ouvrir la fiche dont provient {label}",
+      "openAd": "Ouvrir l'annonce",
+      "openAddress": "Ouvrir l'adresse de {name}",
+      "openRow": "Ouvrir {id}",
+      "noRows": "Aucun pour ce checkout.",
+      "noNotes": "Aucune note pour l'instant. Écrivez-en une dans l'onglet Notes.",
+      "notesShown": "Les {shown} notes les plus récentes sur {count}. Toutes sont dans l'onglet Notes.",
+      "notesHint": "Écrivez et épinglez les notes dans l'onglet Notes.",
+      "pinned": "Épinglée"
     }
   },
   "moderation": {

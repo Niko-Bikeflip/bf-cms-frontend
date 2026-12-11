@@ -1,3 +1,4 @@
+import type { FieldOption, FieldType, Note } from "@/features/resources/types";
 import type { Masked, Money, RecordId, Reference } from "@/lib/api/types";
 
 /**
@@ -222,5 +223,80 @@ export interface ShipmentScreenData {
     seller_full_details: string | null;
     buyer_full_details: string | null;
   } & Record<string, unknown>;
+  hidden_parts: string[];
+}
+
+/* ---------- Checkout page of the Operations view ---------- */
+
+/** One labelled value of the page. The label is the backend's, already translated. */
+export interface DetailItem {
+  key: string;
+  label: string;
+  /** A field type, or `action` for a button. */
+  type: FieldType | "action";
+  /** In the format of `type`: money as `{ amount, currency }`, sensitive values masked. */
+  value: unknown;
+  /** The field and resource the value comes from; `null` for a computed value. */
+  field: string | null;
+  resource: string | null;
+  /** The admin may change it on the page, the way that field is changed everywhere else. */
+  editable: boolean;
+  /** With enum items, so badges need no other contract. */
+  options?: FieldOption[];
+  /** The record a value was read from, when it is not the checkout (the seller's user). */
+  record?: { id: RecordId; resource: string } | null;
+  /** With `type: "action"`. */
+  action?: {
+    key: string;
+    label: string;
+    input: Record<string, unknown>;
+    /** The admin has the action's permission. */
+    allowed: boolean;
+    /** The action applies to the checkout as it is now. */
+    available: boolean;
+    needs_confirmation: boolean;
+  };
+  /** `pickup_date` only: the pickup window. */
+  start_time?: string | null;
+  end_time?: string | null;
+}
+
+export interface DetailSection {
+  label: string;
+  /** Only the notes are `white`. */
+  background: "grey" | "white";
+  items: DetailItem[];
+}
+
+/** An order address as the value of an address item: its fields plus what opens it. */
+export type DetailAddress = PartRecord & { title: string | null; type?: string | null };
+
+export interface DetailTable extends DetailSection {
+  count: number;
+  columns: { key: string; label: string; type: FieldType; options?: FieldOption[] }[];
+  /** One value per column, plus `id` and `resource` to open the row on its own page. */
+  rows: (Record<string, unknown> & { id: RecordId; resource: string })[];
+}
+
+/**
+ * `data` of the screen `checkout_operations_detail`, the checkout page of the Operations
+ * view (`cms/docs/checkout-workflow.md`, Operations detail screen). A part the admin may
+ * not view is missing and named in `hidden_parts`; a hidden item is missing from its section.
+ */
+export interface CheckoutOperationsDetail {
+  header: { id: string; title: string | null; nova: NovaButton };
+  overview: DetailSection;
+  /** The 5 newest notes, pinned first; `count` of all of them. */
+  notes?: DetailSection & { count: number | null; link: string; notes: Note[] };
+  item: DetailSection & { ad: Reference | null };
+  transaction_breakdown: DetailSection & {
+    buyer: { label: string; items: DetailItem[] };
+    seller: { label: string; items: DetailItem[] };
+  };
+  seller: DetailSection;
+  buyer: DetailSection;
+  shipments?: DetailTable;
+  complaints?: DetailTable;
+  trustpilot: DetailSection;
   hidden_parts: string[];
 }

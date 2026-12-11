@@ -1119,6 +1119,19 @@
         "frameTitle": "Shipping label ({version})",
         "upload": "Upload label"
       }
+    },
+    "operationsDetail": {
+      "loadFailed": "The checkout page could not be loaded",
+      "pickupWindow": "{start} to {end}",
+      "openSource": "Open the record {label} comes from",
+      "openAd": "Open listing",
+      "openAddress": "Open the address of {name}",
+      "openRow": "Open {id}",
+      "noRows": "None on this checkout.",
+      "noNotes": "No notes yet. Write one in the Notes tab.",
+      "notesShown": "The newest {shown} of {count} notes. All of them are in the Notes tab.",
+      "notesHint": "Write and pin notes in the Notes tab.",
+      "pinned": "Pinned"
     }
   },
   "moderation": {

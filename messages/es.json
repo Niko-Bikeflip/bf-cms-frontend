@@ -1119,6 +1119,19 @@
         "frameTitle": "Etiqueta de envío ({version})",
         "upload": "Subir etiqueta"
       }
+    },
+    "operationsDetail": {
+      "loadFailed": "No se pudo cargar la página del checkout",
+      "pickupWindow": "de {start} a {end}",
+      "openSource": "Abrir el registro del que procede {label}",
+      "openAd": "Abrir anuncio",
+      "openAddress": "Abrir la dirección de {name}",
+      "openRow": "Abrir {id}",
+      "noRows": "Ninguno en este checkout.",
+      "noNotes": "Aún no hay notas. Escribe una en la pestaña Notas.",
+      "notesShown": "Las {shown} notas más recientes de {count}. Todas están en la pestaña Notas.",
+      "notesHint": "Escribe y fija notas en la pestaña Notas.",
+      "pinned": "Fijada"
     }
   },
   "moderation": {

@@ -1119,6 +1119,19 @@
         "frameTitle": "Etichetta di spedizione ({version})",
         "upload": "Carica etichetta"
       }
+    },
+    "operationsDetail": {
+      "loadFailed": "Impossibile caricare la pagina del checkout",
+      "pickupWindow": "dalle {start} alle {end}",
+      "openSource": "Apri il record da cui proviene {label}",
+      "openAd": "Apri annuncio",
+      "openAddress": "Apri l'indirizzo di {name}",
+      "openRow": "Apri {id}",
+      "noRows": "Nessuno per questo checkout.",
+      "noNotes": "Ancora nessuna nota. Scrivine una nella scheda Note.",
+      "notesShown": "Le {shown} note più recenti su {count}. Sono tutte nella scheda Note.",
+      "notesHint": "Scrivi e fissa le note nella scheda Note.",
+      "pinned": "Fissata"
     }
   },
   "moderation": {

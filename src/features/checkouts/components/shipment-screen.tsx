@@ -31,8 +31,11 @@ const SHIPMENT_FIELDS = [
   "seller_tracking_link",
 ] as const;
 
-/** Changed on the page itself, each with one click: no edit form in between. */
-const SWITCHES: ReadonlySet<string> = new Set(["force_today", "is_tracked"]);
+/**
+ * Changed on the page itself, with no edit form in between (`logistics-workflow.md`): the
+ * two switches save on click, the carrier and tracking fields when the admin leaves them.
+ */
+const EDITABLE: ReadonlySet<string> = new Set(["force_today", "is_tracked", "carrier", "tracking_number", "tracking_link"]);
 
 const HEADER_FIELDS = ["type", "status", "source"] as const;
 const CHECKOUT_FIELDS = ["ad_type", "created_at", "price", "pickup_date"] as const;
@@ -99,7 +102,7 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
                 const field = label(name);
                 return field ? (
                   <FieldCell key={name} label={field.label} help={field.help}>
-                    {renderField(name, { editable: SWITCHES.has(name), value: data.shipment[name] })}
+                    {renderField(name, { editable: EDITABLE.has(name), value: data.shipment[name] })}
                   </FieldCell>
                 ) : null;
               })}

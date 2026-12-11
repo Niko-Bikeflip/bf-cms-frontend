@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 
+import { CheckoutOperationsDetailScreen } from "@/features/checkouts/components/checkout-operations-detail";
 import { CheckoutScreen } from "@/features/checkouts/components/checkout-screen";
 import { ShipmentScreen } from "@/features/checkouts/components/shipment-screen";
 import { ModerationScreen } from "@/features/moderation/components/moderation-screen";
@@ -21,6 +22,8 @@ const screens: ScreenRegistry = {
   checkout_overview: CheckoutScreen,
   checkout_operations: CheckoutScreen,
   checkout_money: CheckoutScreen,
+  // The Operations view has its own page, laid out like the Airtable interface.
+  checkout_operations_detail: CheckoutOperationsDetailScreen,
   // Shipments open a page per type; any other shipment keeps the generic detail.
   bike_box_shipment: ShipmentScreen,
   order_shipment: ShipmentScreen,

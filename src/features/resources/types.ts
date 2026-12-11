@@ -594,7 +594,8 @@ export interface RecordScreenProps {
   view: string | null;
   /**
    * One field of this record as the record page shows it: masked with its reveal control,
-   * the export mark as the admin's own switch, and changed in place where the tab the
+   * the export mark as the admin's own switch, the assignee as its control (with
+   * `editable`), and changed in place where the tab the
    * record was opened from says so or the screen asks for it with `editable` (the admin's
    * permissions still decide). `value` is used when the record itself does not carry the
    * field. `null` for a field the contract does not have.

@@ -1119,6 +1119,19 @@
         "frameTitle": "Versandlabel ({version})",
         "upload": "Label hochladen"
       }
+    },
+    "operationsDetail": {
+      "loadFailed": "Die Checkout-Seite konnte nicht geladen werden",
+      "pickupWindow": "{start} bis {end}",
+      "openSource": "Datensatz öffnen, aus dem {label} stammt",
+      "openAd": "Anzeige öffnen",
+      "openAddress": "Adresse von {name} öffnen",
+      "openRow": "{id} öffnen",
+      "noRows": "Keine bei diesem Checkout.",
+      "noNotes": "Noch keine Notizen. Schreibe eine im Tab Notizen.",
+      "notesShown": "Die neuesten {shown} von {count} Notizen. Alle stehen im Tab Notizen.",
+      "notesHint": "Notizen schreibst und pinnst du im Tab Notizen.",
+      "pinned": "Angepinnt"
     }
   },
   "moderation": {

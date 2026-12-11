@@ -29,6 +29,7 @@ import { useDeleteRecord, useRestoreRecord } from "../mutations";
 import { useResourceContract, useResourceRecord } from "../queries";
 import type { Action, Contract, Field, InlineField, RecordDetail, RecordScreenProps, ScreenRegistry } from "../types";
 import { ActionDialog, type ActionRun } from "@/components/resource/action-dialog";
+import { FieldValue } from "@/components/resource/field-value";
 import { AssigneeControl } from "./assignee-control";
 import { HistoryPanel } from "./history-panel";
 import { InlineSaveIndicator, InlineSaveStatusProvider } from "./inline-save-status";
@@ -354,6 +355,14 @@ function RecordContent({ contract, record, view, onClose, onOpenRecord, tabActio
                 renderField={(name, options) => {
                   const field = getField(contract, name);
                   if (!field) return null;
+                  // The assignee is not a value of the record: it has its own control and endpoints.
+                  if (assignment.enabled && assignment.field === name) {
+                    return options?.editable && !meta.trashed ? (
+                      <AssigneeControl contract={contract} record={record} />
+                    ) : (
+                      <FieldValue field={field} value={meta.assignee} variant="detail" />
+                    );
+                  }
                   const own = getValue(data, name);
                   const entry =
                     inline?.find((candidate) => candidate.field === name) ??
