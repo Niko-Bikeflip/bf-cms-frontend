@@ -216,7 +216,8 @@
       "previous": "Immagine precedente",
       "next": "Immagine successiva",
       "position": "{current} di {total}",
-      "original": "Apri originale"
+      "original": "Apri originale",
+      "show": "Mostra l'immagine {current} di {total}"
     },
     "files": {
       "add": "Aggiungi",
@@ -1085,7 +1086,8 @@
         "shipment": "Spedizione",
         "destination": "Destinazione",
         "route": "Percorso",
-        "label": "Etichetta"
+        "label": "Etichetta",
+        "packagingProof": "Prova di imballaggio"
       },
       "fields": {
         "box": "Box",

@@ -27,6 +27,7 @@ import type {
   RiskFlag,
   SettleMoneyInput,
 } from "../types";
+import { PackagingProofCarousel } from "./packaging-proof";
 import { FieldRows, PartCard, sectionHeadingClass } from "./part-fields";
 
 const ENDINGS: ReadonlySet<string> = new Set(["canceled", "refunded", "failed"]);
@@ -554,41 +555,9 @@ function Person({
 
 function PackagingProof({ proof }: { proof: CheckoutOverview["packaging_proof"] }) {
   const t = useTranslations("checkouts");
-  const format = useFormat();
 
   if (!proof.provided || proof.images.length === 0) {
     return <p className="text-sm text-muted-foreground">{t("packagingProof.none")}</p>;
   }
-  return (
-    <ul className="flex flex-wrap gap-3">
-      {proof.images.map((image) => (
-        <li key={String(image.id)}>
-          <a
-            href={image.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-32 flex-col gap-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {image.mime?.startsWith("image/") ?? true ? (
-              // Storage links can be signed and short-lived, so the image optimiser cannot be used.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={image.url}
-                alt={t("packagingProof.imageAlt", { name: image.name })}
-                loading="lazy"
-                className="size-32 rounded-md border bg-muted object-cover"
-              />
-            ) : (
-              <span className="flex size-32 items-center justify-center rounded-md border bg-muted p-2 text-center text-xs break-all">
-                {image.name}
-              </span>
-            )}
-            <span className="font-mono text-[0.6875rem] text-muted-foreground">
-              {image.created_at ? format.dateTime(image.created_at) : format.fileSize(image.size)}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
+  return <PackagingProofCarousel images={proof.images} />;
 }

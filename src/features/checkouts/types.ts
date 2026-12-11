@@ -84,7 +84,8 @@ export interface PackagingProofImage {
   id: RecordId;
   name: string;
   mime: string | null;
-  size: number;
+  /** Not sent by the shipment pages. */
+  size?: number;
   url: string;
   created_at: string | null;
 }
@@ -122,7 +123,7 @@ export interface CheckoutOverview {
   /** Checkout money fields (`price`, `provision`, `shipping`, ...). */
   pricing: Record<string, unknown>;
   money: CheckoutMoney;
-  packaging_proof: { provided: boolean; images: PackagingProofImage[] };
+  packaging_proof: PackagingProof;
   payout_blocks: PayoutBlock[];
   buyer?: CheckoutPerson;
   seller?: CheckoutPerson;

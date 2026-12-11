@@ -14,6 +14,7 @@ import { useRecordScreen, useResourceContract } from "@/features/resources/queri
 import type { Contract, RecordScreenProps } from "@/features/resources/types";
 
 import type { NovaButton, PartRecord, ShipmentCheckout, ShipmentScreenData } from "../types";
+import { PackagingProofCarousel } from "./packaging-proof";
 import { PartGrid, sectionHeadingClass } from "./part-fields";
 import { ShipmentLabelViewer } from "./shipment-label";
 
@@ -148,6 +149,15 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
           </Section>
         );
       }
+      case "packaging_proof": {
+        // Order shipments only, and only once the seller has uploaded photos.
+        const images = data.checkout?.packaging_proof?.images ?? [];
+        return images.length > 0 ? (
+          <Section title={t("sections.packagingProof")} count={images.length}>
+            <PackagingProofCarousel images={images} />
+          </Section>
+        ) : null;
+      }
       case "destination":
         return data.destination ? (
           <Section title={t("sections.destination")}>
@@ -207,9 +217,9 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
 
   return (
     <div className="flex flex-col gap-7 px-5 py-6 sm:px-7">
-      {/* The label is part of the shipment in the answer; on the page it is a section of its own, right after it. */}
+      {/* The label and the packaging photos come inside other parts; on the page each is a section of its own. */}
       {screen.data.meta.layout
-        .flatMap((key) => (key === "shipment" ? [key, "label"] : [key]))
+        .flatMap((key) => (key === "shipment" ? [key, "label", "packaging_proof"] : [key]))
         .map((key) => (
           <Fragment key={key}>{part(key)}</Fragment>
         ))}
@@ -217,10 +227,13 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h3 className={sectionHeadingClass}>{title}</h3>
+      <h3 className={sectionHeadingClass}>
+        {title}
+        {count !== undefined ? <span className="text-foreground tabular-nums">{count}</span> : null}
+      </h3>
       <div className="pt-3">{children}</div>
     </section>
   );
