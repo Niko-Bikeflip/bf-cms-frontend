@@ -14,7 +14,10 @@
     "edit": "Edit",
     "yes": "Yes",
     "no": "No",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it by hand.",
+    "copyValue": "Copy {label}"
   },
   "shell": {
     "toggleMenu": "Toggle menu",
@@ -424,6 +427,11 @@
         "has": "has at least one",
         "has_not": "has none"
       }
+    },
+    "exportMark": {
+      "label": "{label}: your own mark, other admins do not see it",
+      "hint": "Your own mark: only you see it, and it is saved as soon as you click.",
+      "onlyYou": "Only you"
     }
   },
   "errors": {
@@ -1069,6 +1077,34 @@
       "settleHint": "Each button opens the same flow: it shows what will happen and every warning first. Nothing moves before you confirm.",
       "singleActions": "Single actions:",
       "runs": "Last runs of the flow"
+    },
+    "shipment": {
+      "loadFailed": "The shipment page could not be loaded",
+      "sections": {
+        "checkout": "Checkout",
+        "shipment": "Shipment",
+        "destination": "Destination",
+        "route": "Route"
+      },
+      "fields": {
+        "box": "Box",
+        "warehouse": "Warehouse",
+        "customer": "Customer",
+        "size": "Size",
+        "category": "Category",
+        "subcategory": "Subcategory",
+        "assignee": "Assigned to",
+        "boxTrackingLinks": "Box tracking links",
+        "packagingAddress": "Packaging address",
+        "pickupAddress": "Pickup address",
+        "pudoPoint": "Pick-up point",
+        "shippingAddress": "Shipping address",
+        "fullDetails": "Full details",
+        "sellerFullDetails": "Seller: full details",
+        "buyerFullDetails": "Buyer: full details"
+      },
+      "noBox": "No box",
+      "changeBox": "Change box"
     }
   },
   "moderation": {

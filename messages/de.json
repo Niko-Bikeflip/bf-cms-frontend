@@ -14,7 +14,10 @@
     "edit": "Bearbeiten",
     "yes": "Ja",
     "no": "Nein",
-    "loadMore": "Mehr laden"
+    "loadMore": "Mehr laden",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.",
+    "copyValue": "{label} kopieren"
   },
   "shell": {
     "toggleMenu": "Menü ein- oder ausblenden",
@@ -424,6 +427,11 @@
         "has": "hat mindestens einen",
         "has_not": "hat keinen"
       }
+    },
+    "exportMark": {
+      "label": "{label}: deine eigene Markierung, andere Admins sehen sie nicht",
+      "hint": "Deine eigene Markierung: Nur du siehst sie, und sie wird beim Klick sofort gespeichert.",
+      "onlyYou": "Nur du"
     }
   },
   "errors": {
@@ -1069,6 +1077,34 @@
       "settleHint": "Jede Schaltfläche öffnet denselben Ablauf: Er zeigt zuerst, was passieren wird, und alle Warnungen. Vor deiner Bestätigung wird nichts bewegt.",
       "singleActions": "Einzelaktionen:",
       "runs": "Letzte Durchläufe"
+    },
+    "shipment": {
+      "loadFailed": "Die Sendungsseite konnte nicht geladen werden",
+      "sections": {
+        "checkout": "Checkout",
+        "shipment": "Sendung",
+        "destination": "Ziel",
+        "route": "Route"
+      },
+      "fields": {
+        "box": "Box",
+        "warehouse": "Lager",
+        "customer": "Kunde",
+        "size": "Größe",
+        "category": "Kategorie",
+        "subcategory": "Unterkategorie",
+        "assignee": "Zugewiesen an",
+        "boxTrackingLinks": "Tracking-Links der Box",
+        "packagingAddress": "Verpackungsadresse",
+        "pickupAddress": "Abholadresse",
+        "pudoPoint": "Abholstation",
+        "shippingAddress": "Lieferadresse",
+        "fullDetails": "Vollständige Angaben",
+        "sellerFullDetails": "Verkäufer: vollständige Angaben",
+        "buyerFullDetails": "Käufer: vollständige Angaben"
+      },
+      "noBox": "Keine Box",
+      "changeBox": "Box ändern"
     }
   },
   "moderation": {

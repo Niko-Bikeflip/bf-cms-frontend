@@ -24,16 +24,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useErrorToast } from "@/lib/api/use-error-message";
 import { isMoney, type RecordId } from "@/lib/api/types";
 
-import { getAction, getRecordTitle, getValue } from "../lib/contract";
+import { getAction, getField, getRecordTitle, getValue } from "../lib/contract";
 import { useDeleteRecord, useRestoreRecord } from "../mutations";
 import { useResourceContract, useResourceRecord } from "../queries";
-import type { Action, Contract, InlineField, RecordDetail, RecordScreenProps, ScreenRegistry } from "../types";
+import type { Action, Contract, Field, InlineField, RecordDetail, RecordScreenProps, ScreenRegistry } from "../types";
 import { ActionDialog, type ActionRun } from "@/components/resource/action-dialog";
 import { AssigneeControl } from "./assignee-control";
 import { HistoryPanel } from "./history-panel";
 import { InlineSaveIndicator, InlineSaveStatusProvider } from "./inline-save-status";
 import { NotesPanel } from "./notes-panel";
-import { RecordDetails } from "./record-details";
+import { RecordDetails, RecordFieldValue } from "./record-details";
 import { RecordForm } from "./record-form";
 import { RelatedList } from "./related-list";
 
@@ -157,9 +157,41 @@ function DrawerBody({ resource, id, view, onClose, onOpenRecord, tabActions, inl
       onOpenRecord={onOpenRecord}
       tabActions={tabActions}
       inline={inline}
-      Screen={contract.data.detail.custom_endpoint ? screens?.[resource] : undefined}
+      Screen={findScreen(screens, contract.data, record.data as RecordDetail, view)}
     />
   );
+}
+
+/**
+ * The custom-built screen a record opens with, if this app has one for it. The screen is
+ * the one the view the record was opened from names; a view without its own falls back to
+ * the record's (`meta.screen`: a resource can open another screen per record), then to the
+ * resource's default.
+ */
+function findScreen(
+  screens: ScreenRegistry | undefined,
+  contract: Contract,
+  record: RecordDetail,
+  view: string | null,
+): ComponentType<RecordScreenProps> | undefined {
+  if (!screens) return undefined;
+  const fallback = contract.detail.screen;
+  const ofView = contract.views.find((entry) => entry.key === view)?.screen ?? null;
+  const key = ofView !== null && ofView !== fallback ? ofView : (record.meta.screen ?? ofView ?? fallback);
+  if (key && screens[key]) return screens[key];
+  return contract.detail.custom_endpoint ? screens[contract.key] : undefined;
+}
+
+/** The inline entry of a field a screen lets the admin change on the page, outside the tab's own list. */
+function pageInlineField(contract: Contract, field: Field): InlineField {
+  return {
+    field: field.name,
+    mode: "field",
+    editable: contract.abilities.update,
+    action: null,
+    input: null,
+    filled_from: field.filled_from ?? null,
+  };
 }
 
 interface RecordContentProps {
@@ -319,6 +351,25 @@ function RecordContent({ contract, record, view, onClose, onOpenRecord, tabActio
                 contract={contract}
                 record={record}
                 view={view}
+                renderField={(name, options) => {
+                  const field = getField(contract, name);
+                  if (!field) return null;
+                  const own = getValue(data, name);
+                  const entry =
+                    inline?.find((candidate) => candidate.field === name) ??
+                    (options?.editable ? pageInlineField(contract, field) : undefined);
+                  return (
+                    <RecordFieldValue
+                      contract={contract}
+                      record={record}
+                      field={field}
+                      value={own === undefined ? options?.value : own}
+                      inline={entry}
+                      onOpenRecord={onOpenRecord}
+                      onRunAction={(action, _id, initialInput) => runAction(action, initialInput)}
+                    />
+                  );
+                }}
                 onOpenRecord={onOpenRecord}
                 onShowRecord={(next) => onOpenRecord(contract.key, next)}
                 onRunAction={(key, initialInput) => {

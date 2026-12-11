@@ -50,6 +50,7 @@ import {
   getColumnChoices,
   getField,
   getValue,
+  isExportMarkField,
   parseSort,
   resolveFields,
   serializeSort,
@@ -81,6 +82,7 @@ import type {
 import { ActionDialog, type ActionRun } from "@/components/resource/action-dialog";
 import { FieldValue } from "@/components/resource/field-value";
 import { FilterBuilder } from "./filter-builder";
+import { ExportMarkToggle } from "./export-mark-toggle";
 import { InlineFieldControl } from "./inline-field";
 import { StaffPicker } from "@/components/resource/pickers";
 import { NEW_RECORD, RecordDrawer, type ScreenRegistry } from "./record-drawer";
@@ -284,9 +286,14 @@ function ResourceList({ contract, viewKey, screens }: ResourceListProps) {
     [contract.key, contract.label, setRun],
   );
   const inlineCell = useMemo(() => {
-    if (inlineFields.length === 0) return undefined;
+    const marks = contract.fields.some((field) => isExportMarkField(contract, field));
+    if (inlineFields.length === 0 && !marks) return undefined;
     const byField = new Map(inlineFields.map((entry) => [entry.field, entry]));
     return function InlineCell(field: Field, record: ResourceRecord, value: unknown) {
+      // The admin's own mark for export is set in the row, through its own endpoints.
+      if (marks && isExportMarkField(contract, field)) {
+        return <ExportMarkToggle resource={contract.key} field={field} recordId={record.id} value={value} variant="cell" />;
+      }
       const entry = byField.get(field.name);
       return entry ? (
         <InlineFieldControl

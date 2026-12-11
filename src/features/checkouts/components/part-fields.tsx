@@ -4,6 +4,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
+import { FieldCell, FieldGrid } from "@/components/resource/field-grid";
 import { FieldValue } from "@/components/resource/field-value";
 import { useResourceContract } from "@/features/resources/queries";
 import type { Contract, Field } from "@/features/resources/types";
@@ -65,6 +66,42 @@ export function FieldRows({ contract, values, names, onOpenRecord, className }: 
         );
       })}
     </dl>
+  );
+}
+
+interface PartGridProps extends FieldRowsProps {
+  columns?: 1 | 2 | 3;
+}
+
+/**
+ * The same values as `FieldRows`, laid out as on the custom-built pages: a grid of cells
+ * with the label above the value.
+ */
+export function PartGrid({ contract, values, names, columns = 3, onOpenRecord, className }: PartGridProps) {
+  const shown = (names ?? partFieldNames(values)).filter((name) => name in values);
+
+  return (
+    <FieldGrid columns={columns} className={className}>
+      {shown.map((name) => {
+        const field = contract?.fields.find((entry) => entry.name === name);
+        if (field?.type === "relation_many") return null;
+        const fieldLike = field ?? {
+          name,
+          type: URL_KEYS.has(name) ? ("url" as const) : ("text" as const),
+          config: {},
+        };
+        return (
+          <FieldCell
+            key={name}
+            label={field?.label ?? name.replaceAll("_", " ")}
+            help={field?.help}
+            wide={field ? WIDE.has(field.type) : false}
+          >
+            <FieldValue field={fieldLike} value={values[name]} variant="detail" onOpenRecord={onOpenRecord} />
+          </FieldCell>
+        );
+      })}
+    </FieldGrid>
   );
 }
 

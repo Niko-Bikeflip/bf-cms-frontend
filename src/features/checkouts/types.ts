@@ -1,4 +1,4 @@
-import type { Masked, Money, RecordId } from "@/lib/api/types";
+import type { Masked, Money, RecordId, Reference } from "@/lib/api/types";
 
 /**
  * The checkout overview, `data` of `GET /resources/checkouts/records/{id}/screen`
@@ -143,4 +143,83 @@ export interface SettleMoneyInput {
   refund_amount?: number | null;
   payout_amount?: number | null;
   payout?: "none" | "approve" | "now";
+}
+
+/* ---------- Shipment pages ---------- */
+
+/** The "Go to Nova" button of a record: not a field, the link and its text. */
+export interface NovaButton {
+  url: string | null;
+  label: string;
+}
+
+/** The label of a shipment as the page shows it. */
+export interface ShipmentLabel {
+  /** Signed link to the file we store, or the carrier's own link; `null` without a label. */
+  url: string | null;
+  /** Our reworked version exists; it is what `url` serves then. */
+  processed: boolean;
+  /** `url` is a file of ours (it can be embedded); `false` for a carrier's link. */
+  stored: boolean;
+  label_locked: boolean;
+  /** The admin may run `upload_label`. */
+  can_upload: boolean;
+}
+
+export interface PackagingProof {
+  provided: boolean;
+  images: PackagingProofImage[];
+}
+
+/** The checkout a shipment belongs to: checkout fields in their formats, plus facts of the listing. */
+export type ShipmentCheckout = PartRecord & {
+  nova: NovaButton;
+  /** Private or professional seller, with its text in the admin's language. */
+  customer: { value: string; label: string } | null;
+  size: string | null;
+  category: string | null;
+  subcategory: string | null;
+  /** Link to the listing's main image. */
+  image: string | null;
+  assignee: Reference | null;
+  /** Order shipments only: tracking links of the checkout's bike box shipments. */
+  tracking_link_box?: string[];
+  /** Order shipments only. */
+  packaging_proof?: PackagingProof;
+};
+
+/**
+ * `data` of the shipment screens `bike_box_shipment` and `order_shipment`
+ * (`GET /resources/checkout_shipments/records/{id}/screen`, changelog 11 Dec 2026, built by
+ * `ShipmentScreenParts` on the backend). The bike box page has `destination`, the order
+ * page `route`. A part of a resource the admin may not view is left out and named in
+ * `hidden_parts`.
+ */
+export interface ShipmentScreenData {
+  /** `title` plus the shipment's `type`, `status` and `source`. */
+  header: { title: string; nova: NovaButton } & Record<string, unknown>;
+  checkout?: ShipmentCheckout;
+  /** Shipment fields in their formats, plus the box, the label and what may be done with them. */
+  shipment: Record<string, unknown> & {
+    box: Reference | null;
+    /** The `change_box` action applies and the admin may run it. */
+    change_box: boolean;
+    label: ShipmentLabel;
+  };
+  destination?: {
+    warehouse: string | null;
+    packaging_address: PartRecord | null;
+    /** The packaging address as copyable text. */
+    full_details: string | null;
+  } & Record<string, unknown>;
+  route?: {
+    warehouse: string | null;
+    /** Checkout fields of the seller's address (`seller_street`, ...). */
+    pickup_address: Record<string, unknown>;
+    pudo_point: { key: string; value: string | number | boolean | null }[] | null;
+    shipping_address: PartRecord | null;
+    seller_full_details: string | null;
+    buyer_full_details: string | null;
+  } & Record<string, unknown>;
+  hidden_parts: string[];
 }

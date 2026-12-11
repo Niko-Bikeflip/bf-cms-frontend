@@ -13,6 +13,7 @@ import type {
   Collaboration,
   Contract,
   Field,
+  ExportMark,
   FieldFiles,
   HistoryEntry,
   InlineField,
@@ -53,5 +54,9 @@ export type SchemaChecks = [
   Fits<Schemas["Notification"], Notification>,
   Fits<Schemas["LiveSettings"], LiveSettings>,
   Fits<Schemas["MediaItem"], MediaItem>,
+  Fits<
+    operations["cms.resources.records.export-mark.update"]["responses"][200]["content"]["application/json"]["data"],
+    ExportMark
+  >,
   Fits<operations["cms.resources.records.files.store"]["responses"][201]["content"]["application/json"], FieldFiles>,
 ];

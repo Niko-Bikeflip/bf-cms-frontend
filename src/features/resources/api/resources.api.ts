@@ -12,6 +12,7 @@ import type {
   BulkTarget,
   Contract,
   ExportFormat,
+  ExportMark,
   FieldFiles,
   HistoryList,
   ListParams,
@@ -426,6 +427,19 @@ export async function assignRecord(
 
 export async function unassignRecord(resource: string, id: RecordId): Promise<void> {
   await api.delete(`${recordPath(resource, id)}/assignment`);
+}
+
+/* ---------- Export marks ---------- */
+
+/**
+ * Sets or removes the signed-in admin's own mark for export on a record. The mark is
+ * personal and not part of the record: it needs only the view permission, has no version
+ * and is not audited.
+ */
+export async function setExportMark(resource: string, id: RecordId, marked: boolean): Promise<ExportMark> {
+  const path = `${recordPath(resource, id)}/export-mark`;
+  const response = marked ? await api.put<Envelope<ExportMark>>(path) : await api.delete<Envelope<ExportMark>>(path);
+  return response.data.data;
 }
 
 /** Assigns, reassigns or unassigns (`adminId: null`) many records in a background job. */

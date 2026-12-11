@@ -14,7 +14,10 @@
     "edit": "Editar",
     "yes": "Sí",
     "no": "No",
-    "loadMore": "Cargar más"
+    "loadMore": "Cargar más",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo a mano.",
+    "copyValue": "Copiar {label}"
   },
   "shell": {
     "toggleMenu": "Mostrar u ocultar el menú",
@@ -424,6 +427,11 @@
         "has": "tiene al menos uno",
         "has_not": "no tiene ninguno"
       }
+    },
+    "exportMark": {
+      "label": "{label}: tu propia marca, los demás administradores no la ven",
+      "hint": "Tu propia marca: solo tú la ves y se guarda en cuanto haces clic.",
+      "onlyYou": "Solo tú"
     }
   },
   "errors": {
@@ -1069,6 +1077,34 @@
       "settleHint": "Cada botón abre el mismo flujo: primero muestra qué va a pasar y todas las advertencias. Nada se mueve antes de que confirmes.",
       "singleActions": "Acciones individuales:",
       "runs": "Últimas ejecuciones del flujo"
+    },
+    "shipment": {
+      "loadFailed": "No se pudo cargar la página del envío",
+      "sections": {
+        "checkout": "Checkout",
+        "shipment": "Envío",
+        "destination": "Destino",
+        "route": "Ruta"
+      },
+      "fields": {
+        "box": "Caja",
+        "warehouse": "Almacén",
+        "customer": "Cliente",
+        "size": "Talla",
+        "category": "Categoría",
+        "subcategory": "Subcategoría",
+        "assignee": "Asignado a",
+        "boxTrackingLinks": "Enlaces de seguimiento de la caja",
+        "packagingAddress": "Dirección de embalaje",
+        "pickupAddress": "Dirección de recogida",
+        "pudoPoint": "Punto de recogida",
+        "shippingAddress": "Dirección de envío",
+        "fullDetails": "Datos completos",
+        "sellerFullDetails": "Vendedor: datos completos",
+        "buyerFullDetails": "Comprador: datos completos"
+      },
+      "noBox": "Sin caja",
+      "changeBox": "Cambiar caja"
     }
   },
   "moderation": {

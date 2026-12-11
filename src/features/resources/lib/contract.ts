@@ -40,6 +40,13 @@ export function resolveFields(contract: Contract, names: string[]): Field[] {
   return names.map((name) => getField(contract, name)).filter((field): field is Field => field !== undefined);
 }
 
+/** The personal "marked for export" field: toggled through its own endpoints, never saved with the record. */
+export function isExportMarkField(contract: Contract, field: Pick<Field, "name">): boolean {
+  // An API that does not send export marks yet has none.
+  const marks = contract.collaboration.export_marks as Contract["collaboration"]["export_marks"] | undefined;
+  return marks?.enabled === true && marks.field === field.name;
+}
+
 export function getAction(contract: Contract, key: string): Action | undefined {
   return contract.actions.find((action) => action.key === key);
 }

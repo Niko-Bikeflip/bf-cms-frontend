@@ -10,9 +10,10 @@ import { localeNames } from "@/i18n/config";
 import { useErrorToast } from "@/lib/api/use-error-message";
 import { isMasked, type RecordId, type Translated } from "@/lib/api/types";
 
-import { getField, getValue } from "../lib/contract";
+import { getField, getValue, isExportMarkField } from "../lib/contract";
 import { useRevealField } from "../mutations";
 import type { Contract, Field, InlineField, RecordDetail } from "../types";
+import { ExportMarkToggle } from "./export-mark-toggle";
 import { InlineFieldControl, type InlineFieldProps } from "./inline-field";
 import { FieldValue } from "@/components/resource/field-value";
 
@@ -106,28 +107,63 @@ function DetailField({
         ) : null}
       </dt>
       <dd className={cn("min-w-0 text-sm", wide ? "" : "flex items-center gap-2 text-right")}>
-        {isMasked(value) ? (
-          <SensitiveValue contract={contract} record={record} field={field} />
-        ) : isTranslatedText && field.type !== "json" ? (
-          <TranslatedValue field={field} value={value as Translated} />
-        ) : inline ? (
-          <InlineFieldControl
-            contract={contract}
-            entry={inline}
-            field={field}
-            recordId={record.data.id}
-            value={value}
-            record={record}
-            variant="detail"
-            onOpenRecord={onOpenRecord}
-            onRunAction={onRunAction}
-          />
-        ) : (
-          <FieldValue field={field} value={value} variant="detail" onOpenRecord={onOpenRecord} />
-        )}
+        <RecordFieldValue
+          contract={contract}
+          record={record}
+          field={field}
+          value={value}
+          inline={inline}
+          onOpenRecord={onOpenRecord}
+          onRunAction={onRunAction}
+        />
       </dd>
     </div>
   );
+}
+
+interface RecordFieldValueProps {
+  contract: Contract;
+  record: RecordDetail;
+  field: Field;
+  value: unknown;
+  /** Set when the field can be changed in place. */
+  inline?: InlineField;
+  onOpenRecord: (resource: string, id: RecordId) => void;
+  onRunAction: InlineFieldProps["onRunAction"];
+}
+
+/**
+ * The value of one field of a loaded record, with everything the record page does with it:
+ * a masked value with its reveal control, every language of a translated text, the admin's
+ * own export mark as a switch, and a field that can be changed in place as its control.
+ * The Details tab and the custom screens both show their fields through it.
+ */
+export function RecordFieldValue({ contract, record, field, value, inline, onOpenRecord, onRunAction }: RecordFieldValueProps) {
+  if (isMasked(value)) return <SensitiveValue contract={contract} record={record} field={field} />;
+  if (field.translated && field.type !== "json" && typeof value === "object" && value !== null) {
+    return <TranslatedValue field={field} value={value as Translated} />;
+  }
+  if (isExportMarkField(contract, field)) {
+    return (
+      <ExportMarkToggle resource={contract.key} field={field} recordId={record.data.id} value={value} variant="detail" />
+    );
+  }
+  if (inline) {
+    return (
+      <InlineFieldControl
+        contract={contract}
+        entry={inline}
+        field={field}
+        recordId={record.data.id}
+        value={value}
+        record={record}
+        variant="detail"
+        onOpenRecord={onOpenRecord}
+        onRunAction={onRunAction}
+      />
+    );
+  }
+  return <FieldValue field={field} value={value} variant="detail" onOpenRecord={onOpenRecord} />;
 }
 
 /** Every language of a translated value, so missing ones are visible at a glance. */

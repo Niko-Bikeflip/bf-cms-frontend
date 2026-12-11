@@ -14,7 +14,10 @@
     "edit": "Modifier",
     "yes": "Oui",
     "no": "Non",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le à la main.",
+    "copyValue": "Copier {label}"
   },
   "shell": {
     "toggleMenu": "Afficher ou masquer le menu",
@@ -424,6 +427,11 @@
         "has": "en a au moins un",
         "has_not": "n'en a aucun"
       }
+    },
+    "exportMark": {
+      "label": "{label} : votre propre marque, les autres administrateurs ne la voient pas",
+      "hint": "Votre propre marque : vous seul la voyez, et elle est enregistrée dès le clic.",
+      "onlyYou": "Vous seul"
     }
   },
   "errors": {
@@ -1069,6 +1077,34 @@
       "settleHint": "Chaque bouton ouvre le même parcours : il montre d'abord ce qui va se passer et tous les avertissements. Rien ne bouge avant votre confirmation.",
       "singleActions": "Actions individuelles :",
       "runs": "Dernières exécutions du parcours"
+    },
+    "shipment": {
+      "loadFailed": "La page de l'expédition n'a pas pu être chargée",
+      "sections": {
+        "checkout": "Checkout",
+        "shipment": "Expédition",
+        "destination": "Destination",
+        "route": "Trajet"
+      },
+      "fields": {
+        "box": "Carton",
+        "warehouse": "Entrepôt",
+        "customer": "Client",
+        "size": "Taille",
+        "category": "Catégorie",
+        "subcategory": "Sous-catégorie",
+        "assignee": "Assigné à",
+        "boxTrackingLinks": "Liens de suivi du carton",
+        "packagingAddress": "Adresse d'emballage",
+        "pickupAddress": "Adresse d'enlèvement",
+        "pudoPoint": "Point relais",
+        "shippingAddress": "Adresse de livraison",
+        "fullDetails": "Coordonnées complètes",
+        "sellerFullDetails": "Vendeur : coordonnées complètes",
+        "buyerFullDetails": "Acheteur : coordonnées complètes"
+      },
+      "noBox": "Aucun carton",
+      "changeBox": "Changer de carton"
     }
   },
   "moderation": {

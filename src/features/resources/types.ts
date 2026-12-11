@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import type { AdminRef, MediaItem, PageMeta, RecordId, Reference, Tone, Translated } from "@/lib/api/types";
 
@@ -255,6 +255,11 @@ export interface Collaboration {
     can_assign_others: boolean;
   };
   history: { types: string[] };
+  /**
+   * Marks for export are personal: `field` shows and filters only the signed-in admin's
+   * own marks, and is set through the export-mark endpoints, not with the record.
+   */
+  export_marks: { enabled: boolean; field: string | null };
 }
 
 export interface Contract {
@@ -376,6 +381,8 @@ export interface RecordMeta {
   missing_translations: Record<string, string[]>;
   notes_count: number | null;
   assignee: Reference | null;
+  /** Key of the aggregated screen this record opens with; `null` for the generic detail. */
+  screen: string | null;
 }
 
 export interface RecordDetail {
@@ -532,6 +539,12 @@ export interface AssignmentSummary {
   meta: { unassigned: number; unassigned_capped: boolean; open_filter: boolean };
 }
 
+/** Answer of the export-mark endpoints: the record and whether this admin has it marked now. */
+export interface ExportMark {
+  id: string;
+  marked: boolean;
+}
+
 /* ---------- Saved views ---------- */
 
 export interface SavedView {
@@ -579,6 +592,14 @@ export interface RecordScreenProps {
   record: RecordDetail;
   /** Key of the list view the record was opened from; `null` for a direct link. Passed to the `screen` endpoint. */
   view: string | null;
+  /**
+   * One field of this record as the record page shows it: masked with its reveal control,
+   * the export mark as the admin's own switch, and changed in place where the tab the
+   * record was opened from says so or the screen asks for it with `editable` (the admin's
+   * permissions still decide). `value` is used when the record itself does not carry the
+   * field. `null` for a field the contract does not have.
+   */
+  renderField: (name: string, options?: { editable?: boolean; value?: unknown }) => ReactNode;
   onOpenRecord: (resource: string, id: RecordId) => void;
   /** Opens the normal action dialog for one of the record's actions. */
   onRunAction: (actionKey: string, initialInput?: Record<string, unknown>) => void;
@@ -586,5 +607,9 @@ export interface RecordScreenProps {
   onShowRecord: (id: RecordId) => void;
 }
 
-/** Custom screens by resource key, supplied by the page. The generic layout is the fallback. */
+/**
+ * Custom screens, supplied by the page: by screen key (`meta.screen`, a view's `screen`), or
+ * by resource key for a resource whose screens all share one component. The generic layout
+ * is the fallback.
+ */
 export type ScreenRegistry = Record<string, ComponentType<RecordScreenProps>>;

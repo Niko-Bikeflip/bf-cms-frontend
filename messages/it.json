@@ -14,7 +14,10 @@
     "edit": "Modifica",
     "yes": "Sì",
     "no": "No",
-    "loadMore": "Carica altri"
+    "loadMore": "Carica altri",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare. Seleziona il testo e copialo a mano.",
+    "copyValue": "Copia {label}"
   },
   "shell": {
     "toggleMenu": "Mostra o nascondi il menu",
@@ -424,6 +427,11 @@
         "has": "ne ha almeno uno",
         "has_not": "non ne ha"
       }
+    },
+    "exportMark": {
+      "label": "{label}: la tua selezione personale, gli altri admin non la vedono",
+      "hint": "La tua selezione personale: la vedi solo tu e viene salvata appena fai clic.",
+      "onlyYou": "Solo tu"
     }
   },
   "errors": {
@@ -1069,6 +1077,34 @@
       "settleHint": "Ogni pulsante apre lo stesso flusso: mostra prima cosa succederà e tutti gli avvisi. Nulla si muove prima della tua conferma.",
       "singleActions": "Azioni singole:",
       "runs": "Ultime esecuzioni del flusso"
+    },
+    "shipment": {
+      "loadFailed": "Impossibile caricare la pagina della spedizione",
+      "sections": {
+        "checkout": "Checkout",
+        "shipment": "Spedizione",
+        "destination": "Destinazione",
+        "route": "Percorso"
+      },
+      "fields": {
+        "box": "Box",
+        "warehouse": "Magazzino",
+        "customer": "Cliente",
+        "size": "Taglia",
+        "category": "Categoria",
+        "subcategory": "Sottocategoria",
+        "assignee": "Assegnato a",
+        "boxTrackingLinks": "Link di tracciamento del box",
+        "packagingAddress": "Indirizzo di imballaggio",
+        "pickupAddress": "Indirizzo di ritiro",
+        "pudoPoint": "Punto di ritiro",
+        "shippingAddress": "Indirizzo di spedizione",
+        "fullDetails": "Dati completi",
+        "sellerFullDetails": "Venditore: dati completi",
+        "buyerFullDetails": "Acquirente: dati completi"
+      },
+      "noBox": "Nessun box",
+      "changeBox": "Cambia box"
     }
   },
   "moderation": {
