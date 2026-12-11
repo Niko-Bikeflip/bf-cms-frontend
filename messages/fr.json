@@ -1084,7 +1084,8 @@
         "checkout": "Checkout",
         "shipment": "Expédition",
         "destination": "Destination",
-        "route": "Trajet"
+        "route": "Trajet",
+        "label": "Étiquette"
       },
       "fields": {
         "box": "Carton",
@@ -1104,7 +1105,18 @@
         "buyerFullDetails": "Acheteur : coordonnées complètes"
       },
       "noBox": "Aucun carton",
-      "changeBox": "Changer de carton"
+      "changeBox": "Changer de carton",
+      "label": {
+        "versions": "Version de l'étiquette",
+        "processed": "Traitée",
+        "original": "Originale",
+        "openInTab": "Ouvrir dans un nouvel onglet",
+        "openCarrier": "Ouvrir l'étiquette du transporteur",
+        "carrierOnly": "Cette étiquette se trouve sur le site du transporteur et ne peut pas être affichée ici.",
+        "none": "Cette expédition n'a pas encore d'étiquette.",
+        "frameTitle": "Étiquette d'expédition ({version})",
+        "upload": "Téléverser l'étiquette"
+      }
     }
   },
   "moderation": {

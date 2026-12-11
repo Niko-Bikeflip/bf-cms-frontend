@@ -1084,7 +1084,8 @@
         "checkout": "Checkout",
         "shipment": "Spedizione",
         "destination": "Destinazione",
-        "route": "Percorso"
+        "route": "Percorso",
+        "label": "Etichetta"
       },
       "fields": {
         "box": "Box",
@@ -1104,7 +1105,18 @@
         "buyerFullDetails": "Acquirente: dati completi"
       },
       "noBox": "Nessun box",
-      "changeBox": "Cambia box"
+      "changeBox": "Cambia box",
+      "label": {
+        "versions": "Versione dell'etichetta",
+        "processed": "Elaborata",
+        "original": "Originale",
+        "openInTab": "Apri in una nuova scheda",
+        "openCarrier": "Apri l'etichetta del corriere",
+        "carrierOnly": "Questa etichetta si trova sul sito del corriere e non può essere mostrata qui.",
+        "none": "Questa spedizione non ha ancora un'etichetta.",
+        "frameTitle": "Etichetta di spedizione ({version})",
+        "upload": "Carica etichetta"
+      }
     }
   },
   "moderation": {

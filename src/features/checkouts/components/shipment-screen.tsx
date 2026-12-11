@@ -15,6 +15,7 @@ import type { Contract, RecordScreenProps } from "@/features/resources/types";
 
 import type { NovaButton, PartRecord, ShipmentCheckout, ShipmentScreenData } from "../types";
 import { PartGrid, sectionHeadingClass } from "./part-fields";
+import { ShipmentLabelViewer } from "./shipment-label";
 
 /** Shipment fields of the page, in its order. The header shows type, status and source. */
 const SHIPMENT_FIELDS = [
@@ -35,6 +36,7 @@ const SWITCHES: ReadonlySet<string> = new Set(["force_today", "is_tracked"]);
 const HEADER_FIELDS = ["type", "status", "source"] as const;
 const CHECKOUT_FIELDS = ["ad_type", "created_at", "price", "pickup_date"] as const;
 const CHANGE_BOX = "change_box";
+const UPLOAD_LABEL = "upload_label";
 
 type OpenRecord = RecordScreenProps["onOpenRecord"];
 
@@ -121,6 +123,31 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
             </FieldGrid>
           </Section>
         );
+      case "label": {
+        const locked = label("label_locked");
+        // The record that came with the screen is the freshest: its actions match the label shown.
+        const canUpload = data.shipment.label.can_upload && screen.data.meta.record.meta.actions.includes(UPLOAD_LABEL);
+        return (
+          <Section title={t("sections.label")}>
+            <ShipmentLabelViewer
+              label={data.shipment.label}
+              version={screen.data.meta.record.meta.version}
+              locked={
+                locked
+                  ? {
+                      label: locked.label,
+                      control: renderField("label_locked", { editable: true, value: data.shipment.label.label_locked }),
+                    }
+                  : null
+              }
+              uploadLabel={
+                canUpload ? (contract.actions.find((action) => action.key === UPLOAD_LABEL)?.label ?? t("label.upload")) : null
+              }
+              onUpload={() => onRunAction(UPLOAD_LABEL)}
+            />
+          </Section>
+        );
+      }
       case "destination":
         return data.destination ? (
           <Section title={t("sections.destination")}>
@@ -180,9 +207,12 @@ export function ShipmentScreen({ contract, record, view, renderField, onOpenReco
 
   return (
     <div className="flex flex-col gap-7 px-5 py-6 sm:px-7">
-      {screen.data.meta.layout.map((key) => (
-        <Fragment key={key}>{part(key)}</Fragment>
-      ))}
+      {/* The label is part of the shipment in the answer; on the page it is a section of its own, right after it. */}
+      {screen.data.meta.layout
+        .flatMap((key) => (key === "shipment" ? [key, "label"] : [key]))
+        .map((key) => (
+          <Fragment key={key}>{part(key)}</Fragment>
+        ))}
     </div>
   );
 }

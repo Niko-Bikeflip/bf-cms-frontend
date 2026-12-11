@@ -1084,7 +1084,8 @@
         "checkout": "Checkout",
         "shipment": "Envío",
         "destination": "Destino",
-        "route": "Ruta"
+        "route": "Ruta",
+        "label": "Etiqueta"
       },
       "fields": {
         "box": "Caja",
@@ -1104,7 +1105,18 @@
         "buyerFullDetails": "Comprador: datos completos"
       },
       "noBox": "Sin caja",
-      "changeBox": "Cambiar caja"
+      "changeBox": "Cambiar caja",
+      "label": {
+        "versions": "Versión de la etiqueta",
+        "processed": "Procesada",
+        "original": "Original",
+        "openInTab": "Abrir en una pestaña nueva",
+        "openCarrier": "Abrir la etiqueta del transportista",
+        "carrierOnly": "Esta etiqueta está en el sitio del transportista y no se puede mostrar aquí.",
+        "none": "Este envío aún no tiene etiqueta.",
+        "frameTitle": "Etiqueta de envío ({version})",
+        "upload": "Subir etiqueta"
+      }
     }
   },
   "moderation": {

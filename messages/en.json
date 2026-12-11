@@ -1084,7 +1084,8 @@
         "checkout": "Checkout",
         "shipment": "Shipment",
         "destination": "Destination",
-        "route": "Route"
+        "route": "Route",
+        "label": "Label"
       },
       "fields": {
         "box": "Box",
@@ -1104,7 +1105,18 @@
         "buyerFullDetails": "Buyer: full details"
       },
       "noBox": "No box",
-      "changeBox": "Change box"
+      "changeBox": "Change box",
+      "label": {
+        "versions": "Label version",
+        "processed": "Processed",
+        "original": "Original",
+        "openInTab": "Open in a new tab",
+        "openCarrier": "Open the carrier's label",
+        "carrierOnly": "This label is on the carrier's site and cannot be shown here.",
+        "none": "This shipment has no label yet.",
+        "frameTitle": "Shipping label ({version})",
+        "upload": "Upload label"
+      }
     }
   },
   "moderation": {

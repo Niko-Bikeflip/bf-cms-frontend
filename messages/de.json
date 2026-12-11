@@ -1084,7 +1084,8 @@
         "checkout": "Checkout",
         "shipment": "Sendung",
         "destination": "Ziel",
-        "route": "Route"
+        "route": "Route",
+        "label": "Label"
       },
       "fields": {
         "box": "Box",
@@ -1104,7 +1105,18 @@
         "buyerFullDetails": "Käufer: vollständige Angaben"
       },
       "noBox": "Keine Box",
-      "changeBox": "Box ändern"
+      "changeBox": "Box ändern",
+      "label": {
+        "versions": "Label-Version",
+        "processed": "Bearbeitet",
+        "original": "Original",
+        "openInTab": "In neuem Tab öffnen",
+        "openCarrier": "Label des Versanddienstes öffnen",
+        "carrierOnly": "Dieses Label liegt beim Versanddienst und kann hier nicht angezeigt werden.",
+        "none": "Diese Sendung hat noch kein Label.",
+        "frameTitle": "Versandlabel ({version})",
+        "upload": "Label hochladen"
+      }
     }
   },
   "moderation": {
