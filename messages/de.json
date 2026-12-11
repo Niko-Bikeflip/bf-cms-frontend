@@ -214,6 +214,28 @@
       "position": "{current} von {total}",
       "original": "Original öffnen"
     },
+    "files": {
+      "add": "Hinzufügen",
+      "addTo": "Dateien zu {label} hinzufügen",
+      "replace": "{name} ersetzen",
+      "remove": "{name} entfernen",
+      "moveEarlier": "{name} nach vorne verschieben",
+      "moveLater": "{name} nach hinten verschieben",
+      "uploading": "{name} wird hochgeladen",
+      "formats": "Formate: {formats}",
+      "maxSize": "Höchstens {size} pro Datei",
+      "count": "{count} von {max}",
+      "savedAtOnce": "Änderungen an Dateien werden sofort gespeichert, ohne „Änderungen speichern“.",
+      "sentAfterCreate": "Wird hochgeladen, sobald der Datensatz erstellt ist.",
+      "reasonFirst": "Gib zuerst unten den Grund für diese Änderung an.",
+      "removeTitle": "Diese Datei entfernen?",
+      "removeDescription": "{name} wird endgültig gelöscht.",
+      "removeConfirm": "Entfernen",
+      "wrongType": "{name}: Dieser Dateityp wird nicht akzeptiert.",
+      "tooLarge": "{name}: größer als {size}.",
+      "tooMany": "{max, plural, one {Dieses Feld fasst nur # Datei.} other {Dieses Feld fasst höchstens # Dateien.}}",
+      "fileFailed": "{name}: {message}"
+    },
     "inputs": {
       "none": "Keine Auswahl",
       "choose": "Auswählen…",
@@ -267,7 +289,9 @@
       "placeholdersMissing": "Fehlt: {names}",
       "suggestedHint": "Maschinelle Übersetzung. Prüfe sie vor dem Speichern.",
       "suggest": "Fehlende Übersetzungen vorschlagen",
-      "suggesting": "Wird übersetzt…"
+      "suggesting": "Wird übersetzt…",
+      "fileNotUploaded": "{name} wurde nicht hochgeladen: {message}",
+      "sendingFiles": "Dateien werden hochgeladen…"
     },
     "related": {
       "loadFailed": "Diese Liste konnte nicht geladen werden",

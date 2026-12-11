@@ -14,12 +14,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { localeNames } from "@/i18n/config";
 import { isApiError } from "@/lib/api/client";
 import { useErrorMessage, useErrorToast } from "@/lib/api/use-error-message";
-import type { Translated } from "@/lib/api/types";
+import type { MediaItem, Translated } from "@/lib/api/types";
 
 import { getField, getValue } from "../lib/contract";
+import { withFiles } from "../lib/files";
 import { isSameValue, toInputValue } from "../lib/input-values";
-import { useCreateRecord, useSuggestTranslations, useUpdateRecord } from "../mutations";
+import { useChangeRecordFiles, useCreateRecord, useSuggestTranslations, useUpdateRecord } from "../mutations";
 import type { Contract, Field, RecordDetail, RecordInput } from "../types";
+import { RecordFiles, StagedFiles } from "./record-files";
 import { FieldInput } from "@/components/resource/field-input";
 import { FieldValue } from "@/components/resource/field-value";
 
@@ -31,7 +33,11 @@ interface RecordFormProps {
   onCancel: () => void;
 }
 
+/** Types the record save does not take. `images` fields are written through the files endpoints. */
 const NOT_WRITABLE: ReadonlySet<Field["type"]> = new Set(["id", "relation_many", "file", "image", "images"]);
+
+/** An `images` field the admin may upload to: the contract marks it `editable`. */
+const takesUploads = (field: Field) => field.type === "images" && field.editable && !field.via;
 
 function referenceLabel(value: unknown): string | null {
   if (typeof value !== "object" || value === null) return null;
@@ -46,6 +52,10 @@ function referenceLabel(value: unknown): string | null {
  * record version in `If-Match`; a `409 stale_record` shows what someone else changed and
  * lets the admin decide; validation errors land on their field (`name.de` for one language
  * of a translated field); a reason is asked where the resource requires one.
+ *
+ * Files are not part of the save (`field-types.md`, Writing images). On a record that
+ * exists every file change is sent and saved at once; on a new record the picked files are
+ * sent right after the record was created.
  */
 export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormProps) {
   const t = useTranslations("resources.form");
@@ -56,11 +66,15 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
   const create = useCreateRecord(contract.key);
   const update = useUpdateRecord(contract.key);
   const mutation = isCreate ? create : update;
+  const changeFiles = useChangeRecordFiles(contract.key);
 
-  /** Editable fields, grouped by the detail sections, in display order. */
+  /** Editable fields and fields that take uploads, grouped by the detail sections, in display order. */
   const sections = useMemo(() => {
     const writable = (field: Field | undefined): field is Field =>
-      field !== undefined && field.editable && !field.via && !NOT_WRITABLE.has(field.type);
+      field !== undefined &&
+      (takesUploads(field) || (field.editable && !field.via && !NOT_WRITABLE.has(field.type))) &&
+      // Files the record does not carry (an extra permission is missing) cannot be changed either.
+      (!takesUploads(field) || record === null || Array.isArray(getValue(record.data, field.name)));
     const used = new Set<string>();
     const grouped = contract.detail.sections
       .map((section) => {
@@ -72,8 +86,13 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
     // Editable fields that no section shows (write-only ones such as passwords).
     const rest = contract.fields.filter((field) => writable(field) && !used.has(field.name));
     return rest.length > 0 ? [...grouped, { key: "__rest", label: t("otherFields"), fields: rest }] : grouped;
-  }, [contract, t]);
-  const fields = useMemo(() => sections.flatMap((section) => section.fields), [sections]);
+  }, [contract, record, t]);
+  /** What the record save carries. */
+  const fields = useMemo(
+    () => sections.flatMap((section) => section.fields).filter((field) => !takesUploads(field)),
+    [sections],
+  );
+  const fileFields = useMemo(() => sections.flatMap((section) => section.fields).filter(takesUploads), [sections]);
 
   const [base, setBase] = useState<RecordDetail | null>(record);
   const initial = useMemo(() => {
@@ -86,6 +105,11 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
   }, [fields, base]);
   const [values, setValues] = useState(initial);
   const [reason, setReason] = useState("");
+  /** Create form: the files picked per field, sent once the record exists. */
+  const [staged, setStaged] = useState<Record<string, File[]>>({});
+  const [sendingFiles, setSendingFiles] = useState(false);
+  /** Edit form: a file change is already saved, so there is nothing left to cancel. */
+  const [filesChanged, setFilesChanged] = useState(false);
   /** The record as someone else saved it meanwhile (`409 stale_record`). */
   const [stale, setStale] = useState<RecordDetail | null>(null);
 
@@ -94,7 +118,9 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
   const isLocked = (field: Field) => !isCreate && field.config.create_only === true;
   const changed = fields.filter((field) => !isLocked(field) && !isSameValue(values[field.name], initial[field.name]));
   const needsReason = contract.writes_require_reason;
-  const canSave = (isCreate || changed.length > 0) && (!needsReason || reason.trim() !== "") && !mutation.isPending;
+  const busy = mutation.isPending || sendingFiles;
+  const missingFile = isCreate && fileFields.some((field) => field.required && !staged[field.name]?.length);
+  const canSave = (isCreate || changed.length > 0) && (!needsReason || reason.trim() !== "") && !missingFile && !busy;
 
   /** Only what changed. A translated field sends only the languages that changed. */
   const buildInput = (): RecordInput => {
@@ -119,12 +145,33 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
     return input;
   };
 
+  /** The record exists now, whatever happens to its files: a file that fails is reported and can be added again. */
+  const sendStaged = async (saved: RecordDetail) => {
+    setSendingFiles(true);
+    for (const field of fileFields) {
+      for (const file of staged[field.name] ?? []) {
+        try {
+          await changeFiles.mutateAsync({
+            id: saved.data.id,
+            field: field.name,
+            change: { kind: "upload", file },
+            reason: reason.trim() || undefined,
+          });
+        } catch (failure) {
+          const message = (isApiError(failure) && failure.fields[field.name]?.[0]) || errorMessage(failure);
+          toast.error(t("fileNotUploaded", { name: file.name, message }));
+        }
+      }
+    }
+  };
+
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (!canSave) return;
     const input = buildInput();
     const handlers = {
-      onSuccess: (saved: RecordDetail) => {
+      onSuccess: async (saved: RecordDetail) => {
+        if (isCreate) await sendStaged(saved);
         toast.success(isCreate ? t("created", { type: contract.label_singular }) : t("saved"));
         onSaved(saved);
       },
@@ -210,7 +257,37 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
           </h3>
           <div className="flex flex-col gap-4">
             {section.fields.map((field) =>
-              field.translated ? (
+              takesUploads(field) ? (
+                <FilesRow key={field.name} field={field}>
+                  {(labelId) =>
+                    base ? (
+                      <RecordFiles
+                        resource={contract.key}
+                        recordId={base.data.id}
+                        field={field}
+                        items={(getValue(base.data, field.name) as MediaItem[] | undefined) ?? []}
+                        labelledBy={labelId}
+                        needsReason={needsReason}
+                        reason={reason}
+                        disabled={busy}
+                        onChange={(files) => {
+                          // The new version goes into the form too, so the next save is not stale.
+                          setBase((current) => current && withFiles(current, field.name, files));
+                          setFilesChanged(true);
+                        }}
+                      />
+                    ) : (
+                      <StagedFiles
+                        field={field}
+                        files={staged[field.name] ?? []}
+                        labelledBy={labelId}
+                        disabled={busy}
+                        onChange={(files) => setStaged((current) => ({ ...current, [field.name]: files }))}
+                      />
+                    )
+                  }
+                </FilesRow>
+              ) : field.translated ? (
                 <TranslatedField
                   key={field.name}
                   contract={contract}
@@ -218,7 +295,7 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
                   field={field}
                   value={(values[field.name] ?? {}) as Translated}
                   errors={fieldErrors}
-                  disabled={mutation.isPending || isLocked(field)}
+                  disabled={busy || isLocked(field)}
                   locked={isLocked(field)}
                   onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))}
                 />
@@ -237,7 +314,7 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
                       value={values[field.name]}
                       valueLabel={base ? referenceLabel(getValue(base.data, field.name)) : null}
                       invalid={Boolean(fieldErrors[field.name])}
-                      disabled={mutation.isPending || isLocked(field)}
+                      disabled={busy || isLocked(field)}
                       aria-describedby={describedBy}
                       onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))}
                     />
@@ -249,7 +326,7 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
         </section>
       ))}
 
-      {fields.length === 0 ? <p className="text-sm text-muted-foreground">{t("nothingEditable")}</p> : null}
+      {fields.length + fileFields.length === 0 ? <p className="text-sm text-muted-foreground">{t("nothingEditable")}</p> : null}
 
       {needsReason ? (
         <div className="flex flex-col gap-1.5">
@@ -275,11 +352,11 @@ export function RecordForm({ contract, record, onSaved, onCancel }: RecordFormPr
         {!isCreate && changed.length > 0 ? (
           <span className="mr-auto text-xs text-muted-foreground">{t("changedCount", { count: changed.length })}</span>
         ) : null}
-        <Button type="button" variant="outline" onClick={onCancel} disabled={mutation.isPending}>
-          {tCommon("cancel")}
+        <Button type="button" variant="outline" onClick={onCancel} disabled={busy}>
+          {filesChanged && changed.length === 0 ? tCommon("done") : tCommon("cancel")}
         </Button>
         <Button type="submit" disabled={!canSave}>
-          {mutation.isPending ? t("saving") : isCreate ? t("create") : t("save")}
+          {sendingFiles ? t("sendingFiles") : mutation.isPending ? t("saving") : isCreate ? t("create") : t("save")}
         </Button>
       </div>
     </form>
@@ -320,6 +397,22 @@ function FormRow({
           {help}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** The label and help of an `images` field around its files. The files are a group, not one input. */
+function FilesRow({ field, children }: { field: Field; children: (labelId: string) => React.ReactNode }) {
+  const id = useId();
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p id={id} className="flex items-center gap-1 text-sm leading-none font-medium select-none">
+        {field.label}
+        {field.required ? <span className="text-destructive">*</span> : null}
+      </p>
+      {children(id)}
+      {field.help ? <p className="text-xs text-muted-foreground">{field.help}</p> : null}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import type {
   Collaboration,
   Contract,
   Field,
+  FieldFiles,
   HistoryEntry,
   InlineField,
   ListMeta,
@@ -25,7 +26,7 @@ import type { Job } from "@/features/jobs/types";
 import type { Notification } from "@/features/notifications/types";
 import type { LiveSettings } from "@/features/live/types";
 
-import type { components } from "./schema";
+import type { components, operations } from "./schema";
 import type { MediaItem } from "./types";
 
 type Schemas = components["schemas"];
@@ -52,4 +53,5 @@ export type SchemaChecks = [
   Fits<Schemas["Notification"], Notification>,
   Fits<Schemas["LiveSettings"], LiveSettings>,
   Fits<Schemas["MediaItem"], MediaItem>,
+  Fits<operations["cms.resources.records.files.store"]["responses"][201]["content"]["application/json"], FieldFiles>,
 ];

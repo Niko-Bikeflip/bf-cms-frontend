@@ -70,8 +70,8 @@ function acceptAttribute(accept: FieldConfig["accept"]): string | undefined {
 /**
  * The form control for one field type. Used by the record form, the action dialog and the
  * filter builder, so every editable type of the catalogue is handled in one place.
- * Types that cannot be edited through the API yet (`image`, `images`, `relation_many`,
- * `id`) have no control and render nothing.
+ * Types the record save does not take (`image`, `images`, `relation_many`, `id`) have no
+ * control and render nothing; `images` fields are written by `RecordFiles` in the record form.
  */
 export function FieldInput(props: FieldInputProps) {
   const { field, value, onChange, id, invalid, disabled, valueLabel } = props;

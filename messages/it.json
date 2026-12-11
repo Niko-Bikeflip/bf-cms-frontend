@@ -214,6 +214,28 @@
       "position": "{current} di {total}",
       "original": "Apri originale"
     },
+    "files": {
+      "add": "Aggiungi",
+      "addTo": "Aggiungi file a {label}",
+      "replace": "Sostituisci {name}",
+      "remove": "Rimuovi {name}",
+      "moveEarlier": "Sposta {name} prima",
+      "moveLater": "Sposta {name} dopo",
+      "uploading": "Caricamento di {name}",
+      "formats": "Formati: {formats}",
+      "maxSize": "Al massimo {size} per file",
+      "count": "{count} di {max}",
+      "savedAtOnce": "Le modifiche ai file vengono salvate subito, senza Salva modifiche.",
+      "sentAfterCreate": "Caricato non appena il record è stato creato.",
+      "reasonFirst": "Inserisci prima qui sotto il motivo di questa modifica.",
+      "removeTitle": "Rimuovere questo file?",
+      "removeDescription": "{name} viene eliminato definitivamente.",
+      "removeConfirm": "Rimuovi",
+      "wrongType": "{name}: questo tipo di file non è accettato.",
+      "tooLarge": "{name}: più grande di {size}.",
+      "tooMany": "{max, plural, one {Questo campo contiene solo # file.} other {Questo campo contiene al massimo # file.}}",
+      "fileFailed": "{name}: {message}"
+    },
     "inputs": {
       "none": "Nessuno",
       "choose": "Scegli…",
@@ -267,7 +289,9 @@
       "placeholdersMissing": "Mancante: {names}",
       "suggestedHint": "Traduzione automatica. Controllala prima di salvare.",
       "suggest": "Suggerisci le traduzioni mancanti",
-      "suggesting": "Traduzione…"
+      "suggesting": "Traduzione…",
+      "fileNotUploaded": "{name} non è stato caricato: {message}",
+      "sendingFiles": "Caricamento dei file…"
     },
     "related": {
       "loadFailed": "Impossibile caricare questo elenco",

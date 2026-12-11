@@ -326,6 +326,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The reusable detail blocks and where each is used (only resources the admin can view) */
+        get: operations["cms.blocks.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/blocks/{block}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One reusable detail block and where it is used */
+        get: operations["cms.blocks.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboards": {
         parameters: {
             query?: never;
@@ -942,6 +976,58 @@ export interface paths {
         post?: never;
         /** Remove the assignment of a record */
         delete: operations["cms.resources.records.assignment.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{resource}/records/{record}/files/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add files to a file or image field of one record (the field has config.accept, max_size in kilobytes and max_count in the contract). Send multipart/form-data with files[]. A field with max_count 1 swaps its file. No If-Match: the answer has the new meta.version of the record */
+        post: operations["cms.resources.records.files.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{resource}/records/{record}/files/{field}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put the files of a field with config.sortable in a new order: ids lists every file of the field exactly once */
+        put: operations["cms.resources.records.files.order"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/resources/{resource}/records/{record}/files/{field}/{media}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replace one file of the field with a new one in the same position (multipart/form-data, file); a replaced main image stays the main image */
+        post: operations["cms.resources.records.files.replace"];
+        /** Remove one file of the field; the last file of a required field cannot be removed (replace it instead) */
+        delete: operations["cms.resources.records.files.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1701,6 +1787,9 @@ export interface components {
                     key: string;
                     label: string;
                     fields: string[];
+                    /** @enum {unknown} */
+                    layout: "default" | "grid_2";
+                    block: string | null;
                 }[];
                 related: string[];
                 panels: string[];
@@ -1708,6 +1797,19 @@ export interface components {
                 screen: string | null;
             };
             collaboration: components["schemas"]["Collaboration"];
+        };
+        Block: {
+            key: string;
+            label: string;
+            /** @enum {unknown} */
+            layout: "default" | "grid_2";
+            fields: string[];
+            used_in: {
+                resource: string;
+                resource_label: string;
+                section: string;
+                fields: string[];
+            }[];
         };
         InlineField: {
             field: string;
@@ -3926,6 +4028,7 @@ export interface components {
             facebook_url?: string | null;
             tiktok_url?: string | null;
             avatar_url?: unknown;
+            avatar?: components["schemas"]["MediaItem"][];
             assignee?: components["schemas"]["Reference"] | null;
         };
         Record_blog_categories: {
@@ -3993,6 +4096,7 @@ export interface components {
             price?: components["schemas"]["Money"] | null;
             instruction_url?: components["schemas"]["Translated"];
             written_instructions?: components["schemas"]["TranslatedJson"];
+            images?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             /** Format: date-time */
@@ -4504,6 +4608,8 @@ export interface components {
             intro?: components["schemas"]["Translated"];
             og_image_url?: string | null;
             thumbnail_url?: string | null;
+            og_image?: components["schemas"]["MediaItem"][];
+            thumbnail?: components["schemas"]["MediaItem"][];
             seo_entry?: components["schemas"]["Reference"] | null;
             parent?: components["schemas"]["Reference"] | null;
             /** Format: date-time */
@@ -4866,6 +4972,7 @@ export interface components {
             thumb_url?: string | null;
             optimized_url?: string | null;
             conversion_urls?: unknown;
+            file?: components["schemas"]["MediaItem"][];
             /** Format: date-time */
             created_at?: string | null;
             assignee?: components["schemas"]["Reference"] | null;
@@ -5226,6 +5333,7 @@ export interface components {
             rating?: ("VERY_GOOD" | "GOOD" | "FAIR") | null;
             sort_order?: number | null;
             example_image_url?: string | null;
+            example_image?: components["schemas"]["MediaItem"][];
             assignee?: components["schemas"]["Reference"] | null;
         };
         Record_order_addresses: {
@@ -7077,6 +7185,79 @@ export interface operations {
             };
             /** @description Too many requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.blocks.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Block"][];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.blocks.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Block"];
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9653,6 +9834,368 @@ export interface operations {
             };
             /** @description The resource does not offer this operation */
             405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.files.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    files: string[];
+                    _reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaItem"][];
+                        meta: {
+                            version: string;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.files.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                    _reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaItem"][];
+                        meta: {
+                            version: string;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.files.replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+                field: string;
+                media: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file: string;
+                    _reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaItem"][];
+                        meta: {
+                            version: string;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Validation failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.resources.records.files.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                resource: string;
+                record: string;
+                field: string;
+                media: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    _reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MediaItem"][];
+                        meta: {
+                            version: string;
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The admin lacks the permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unknown resource or record */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The resource does not offer this operation */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Conflict with the current state */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

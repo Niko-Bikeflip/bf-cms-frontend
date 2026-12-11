@@ -31,6 +31,7 @@ This app replaces Nova and Airtable. How the backend works, per the plan:
 - **Languages.** Five interface languages (en, de, it, es, fr), chosen per admin. The backend translates labels and errors from `Accept-Language`; `error.details` stays English. Translated fields arrive with all five languages.
 - **Editing.** Detail drawer, with row versions for stale-save protection. Page-number paging with capped totals on large tables.
 - **Inline fields** (changelog 20 Nov 2026, newer than the plan). A tab lists the few fields that can be changed in place (`inline`: `field`, `action` or `result`); they are edited in the list and on the Details tab through `InlineFieldControl`, everything else through the edit form.
+- **Writing images** (changelog 10 Dec 2026, newer than the plan). An `images` field that is `editable` takes uploads through its own endpoints (`.../records/{id}/files/{field}`: add, replace, reorder, remove), never with the record save; each answer carries the record's new version. The record form shows them with `RecordFiles`; on a new record the picked files are sent right after the create. The `file` and `image` types are still read-only.
 - **Screen per view** (changelog 20 Nov 2026). A record opened from a list asks for that view's detail screen (`.../screen?view=`); the view stays in the URL as `?from=`, and a direct link opens the resource's default screen.
 - **Sensitive data** is masked by default; revealing needs a permission and is logged.
 - **Money actions** (refund, payout) need a risk warning, a mandatory reason and a confirmation.

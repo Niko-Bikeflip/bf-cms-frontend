@@ -214,6 +214,28 @@
       "position": "{current} of {total}",
       "original": "Open original"
     },
+    "files": {
+      "add": "Add",
+      "addTo": "Add files to {label}",
+      "replace": "Replace {name}",
+      "remove": "Remove {name}",
+      "moveEarlier": "Move {name} earlier",
+      "moveLater": "Move {name} later",
+      "uploading": "Uploading {name}",
+      "formats": "Formats: {formats}",
+      "maxSize": "At most {size} per file",
+      "count": "{count} of {max}",
+      "savedAtOnce": "File changes are saved at once, without Save changes.",
+      "sentAfterCreate": "Uploaded as soon as the record is created.",
+      "reasonFirst": "Enter the reason for this change below first.",
+      "removeTitle": "Remove this file?",
+      "removeDescription": "{name} is deleted for good.",
+      "removeConfirm": "Remove",
+      "wrongType": "{name}: this file type is not accepted.",
+      "tooLarge": "{name}: larger than {size}.",
+      "tooMany": "{max, plural, one {This field holds only # file.} other {This field holds at most # files.}}",
+      "fileFailed": "{name}: {message}"
+    },
     "inputs": {
       "none": "None",
       "choose": "Choose…",
@@ -267,7 +289,9 @@
       "placeholdersMissing": "Missing: {names}",
       "suggestedHint": "Machine translation. Review it before saving.",
       "suggest": "Suggest missing translations",
-      "suggesting": "Translating…"
+      "suggesting": "Translating…",
+      "fileNotUploaded": "{name} was not uploaded: {message}",
+      "sendingFiles": "Uploading files…"
     },
     "related": {
       "loadFailed": "This list could not be loaded",

@@ -12,6 +12,7 @@ import type {
   BulkTarget,
   Contract,
   ExportFormat,
+  FieldFiles,
   HistoryList,
   ListParams,
   Note,
@@ -163,6 +164,90 @@ export async function suggestTranslations(
 ): Promise<TranslationSuggestion> {
   const path = id === null ? `${base(resource)}/translations/suggest` : `${recordPath(resource, id)}/translations/suggest`;
   const response = await api.post<TranslationSuggestion>(path, request);
+  return response.data;
+}
+
+/* ---------- Files ---------- */
+
+const filesPath = (resource: string, id: RecordId, field: string) => `${recordPath(resource, id)}/files/${field}`;
+
+/** A large photo on a slow line takes longer than a normal request may. */
+const UPLOAD_TIMEOUT = 10 * 60_000;
+
+function uploadConfig(onProgress?: (fraction: number) => void): AxiosRequestConfig {
+  return {
+    timeout: UPLOAD_TIMEOUT,
+    onUploadProgress: (event) => {
+      if (event.total) onProgress?.(event.loaded / event.total);
+    },
+  };
+}
+
+/**
+ * Adds one file to an `images` field (`field-types.md`, Writing images). A single-file
+ * field swaps its file. One file per request, so each shows its own progress and error.
+ */
+export async function uploadRecordFile(
+  resource: string,
+  id: RecordId,
+  field: string,
+  file: File,
+  reason?: string,
+  onProgress?: (fraction: number) => void,
+): Promise<FieldFiles> {
+  const form = new FormData();
+  form.append("files[]", file);
+  if (reason) form.append("_reason", reason);
+  const response = await api.post<FieldFiles>(filesPath(resource, id, field), form, uploadConfig(onProgress));
+  return response.data;
+}
+
+/** Puts a new file in the place of one file; a replaced main image stays the main image. */
+export async function replaceRecordFile(
+  resource: string,
+  id: RecordId,
+  field: string,
+  mediaId: number,
+  file: File,
+  reason?: string,
+  onProgress?: (fraction: number) => void,
+): Promise<FieldFiles> {
+  const form = new FormData();
+  form.append("file", file);
+  if (reason) form.append("_reason", reason);
+  const response = await api.post<FieldFiles>(
+    `${filesPath(resource, id, field)}/${mediaId}`,
+    form,
+    uploadConfig(onProgress),
+  );
+  return response.data;
+}
+
+/** The new order: every file of the field exactly once. */
+export async function orderRecordFiles(
+  resource: string,
+  id: RecordId,
+  field: string,
+  ids: number[],
+  reason?: string,
+): Promise<FieldFiles> {
+  const response = await api.put<FieldFiles>(`${filesPath(resource, id, field)}/order`, {
+    ids,
+    _reason: reason || undefined,
+  });
+  return response.data;
+}
+
+export async function removeRecordFile(
+  resource: string,
+  id: RecordId,
+  field: string,
+  mediaId: number,
+  reason?: string,
+): Promise<FieldFiles> {
+  const response = await api.delete<FieldFiles>(`${filesPath(resource, id, field)}/${mediaId}`, {
+    data: reason ? { _reason: reason } : undefined,
+  });
   return response.data;
 }
 

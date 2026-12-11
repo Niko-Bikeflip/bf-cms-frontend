@@ -1,5 +1,6 @@
 export { useAssignRecord } from "./use-assign-record";
 export { useAssignRecords } from "./use-assign-records";
+export { useChangeRecordFiles } from "./use-change-record-files";
 export { useCreateNote } from "./use-create-note";
 export { useCreateRecord } from "./use-create-record";
 export { useDeleteNote } from "./use-delete-note";

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import type { AdminRef, PageMeta, RecordId, Reference, Tone, Translated } from "@/lib/api/types";
+import type { AdminRef, MediaItem, PageMeta, RecordId, Reference, Tone, Translated } from "@/lib/api/types";
 
 /**
  * The resource contract and everything the generic record endpoints return.
@@ -105,8 +105,10 @@ export interface FieldConfig {
   min_length?: number;
   // file, image, images
   accept?: string[] | string;
+  /** Largest file, in kilobytes. */
   max_size?: number;
-  max_count?: number;
+  /** Most files the field holds: `1` is a single file, `null` no limit. */
+  max_count?: number | null;
   sortable?: boolean;
   // relation_one, relation_many
   resource?: string;
@@ -400,6 +402,21 @@ export interface RevealedValue {
 
 /** Field values for create and update, in the record formats. May carry `_reason`. */
 export type RecordInput = Record<string, unknown>;
+
+/* ---------- Files ---------- */
+
+/** Answer of every files endpoint: the field's files and the record's new version. */
+export interface FieldFiles {
+  data: MediaItem[];
+  meta: { version: string };
+}
+
+/** One change to the files of an `images` field (`field-types.md`, Writing images). */
+export type FilesChange =
+  | { kind: "upload"; file: File; onProgress?: (fraction: number) => void }
+  | { kind: "replace"; mediaId: number; file: File; onProgress?: (fraction: number) => void }
+  | { kind: "order"; ids: number[] }
+  | { kind: "remove"; mediaId: number };
 
 /* ---------- Actions ---------- */
 
