@@ -28,4 +28,5 @@ export const resourceKeys = {
   savedViews: (resource: string) => [...resourceKeys.all(resource), "saved-views"] as const,
   assignmentSummary: (resource: string) => [...resourceKeys.all(resource), "assignment-summary"] as const,
   staff: (query: string) => ["staff", query] as const,
+  palette: ["palette"] as const,
 };

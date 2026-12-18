@@ -1096,7 +1096,6 @@
         "size": "Taille",
         "category": "Catégorie",
         "subcategory": "Sous-catégorie",
-        "assignee": "Assigné à",
         "boxTrackingLinks": "Liens de suivi du carton",
         "packagingAddress": "Adresse d'emballage",
         "pickupAddress": "Adresse d'enlèvement",

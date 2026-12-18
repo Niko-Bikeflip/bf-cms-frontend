@@ -372,9 +372,6 @@ function CheckoutPart({ checkout, onOpenRecord }: { checkout: ShipmentCheckout; 
         <FieldCell label={t("fields.size")}>{text(checkout.size)}</FieldCell>
         <FieldCell label={t("fields.category")}>{text(checkout.category)}</FieldCell>
         <FieldCell label={t("fields.subcategory")}>{text(checkout.subcategory)}</FieldCell>
-        <FieldCell label={t("fields.assignee")}>
-          <FieldValue field={{ name: "assignee", type: "admin", config: {} }} value={checkout.assignee} variant="detail" />
-        </FieldCell>
         {checkout.tracking_link_box && checkout.tracking_link_box.length > 0 ? (
           <FieldCell label={t("fields.boxTrackingLinks")} wide>
             <ul className="flex min-w-0 flex-col gap-1">

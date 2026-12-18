@@ -28,7 +28,7 @@ import type { Notification } from "@/features/notifications/types";
 import type { LiveSettings } from "@/features/live/types";
 
 import type { components, operations } from "./schema";
-import type { MediaItem } from "./types";
+import type { ColorToken, MediaItem } from "./types";
 
 type Schemas = components["schemas"];
 
@@ -54,6 +54,7 @@ export type SchemaChecks = [
   Fits<Schemas["Notification"], Notification>,
   Fits<Schemas["LiveSettings"], LiveSettings>,
   Fits<Schemas["MediaItem"], MediaItem>,
+  Fits<Schemas["ColorToken"], ColorToken>,
   Fits<
     operations["cms.resources.records.export-mark.update"]["responses"][200]["content"]["application/json"]["data"],
     ExportMark

@@ -1096,7 +1096,6 @@
         "size": "Size",
         "category": "Category",
         "subcategory": "Subcategory",
-        "assignee": "Assigned to",
         "boxTrackingLinks": "Box tracking links",
         "packagingAddress": "Packaging address",
         "pickupAddress": "Pickup address",

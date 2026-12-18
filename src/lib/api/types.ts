@@ -5,8 +5,20 @@
  * Feature-specific shapes live in each feature's `types.ts`.
  */
 
-/** A tone is mapped to a colour by the frontend; the backend never sends colours. */
+/** A tone is mapped to a colour by the frontend. */
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+
+/**
+ * One colour of `GET /palette` (`field-types.md`): per theme the background and the colour
+ * of a label written on it. An enum option names one in `appearance.color`.
+ */
+export interface ColorToken {
+  light: { background: string; label: string };
+  dark: { background: string; label: string };
+}
+
+/** By token name, such as `airtable.dark_green`. */
+export type Palette = Record<string, ColorToken>;
 
 /** Ids are opaque: some are numbers, some strings (UUIDs). Send them back as received. */
 export type RecordId = string | number;

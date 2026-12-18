@@ -183,7 +183,6 @@ export type ShipmentCheckout = PartRecord & {
   subcategory: string | null;
   /** Link to the listing's main image. */
   image: string | null;
-  assignee: Reference | null;
   /** Order shipments only: tracking links of the checkout's bike box shipments. */
   tracking_link_box?: string[];
   /** Order shipments only. */
@@ -268,6 +267,20 @@ export interface DetailSection {
   items: DetailItem[];
 }
 
+/** One side of a section in two columns: the buyer's or the seller's. */
+export interface DetailSide {
+  label: string;
+  items: DetailItem[];
+}
+
+/** Something urgent about the checkout, with the values that show it. */
+export interface DetailWarning {
+  /** `pickup_date_moved`: the original pickup date, then the pickup date. */
+  key: string;
+  label: string;
+  items: DetailItem[];
+}
+
 /** An order address as the value of an address item: its fields plus what opens it. */
 export type DetailAddress = PartRecord & { title: string | null; type?: string | null };
 
@@ -284,19 +297,28 @@ export interface DetailTable extends DetailSection {
  * not view is missing and named in `hidden_parts`; a hidden item is missing from its section.
  */
 export interface CheckoutOperationsDetail {
-  header: { id: string; title: string | null; nova: NovaButton };
+  header: {
+    id: string;
+    title: string | null;
+    nova: NovaButton;
+    /** Read only; its `options` carry the tone and the colour of the badge. */
+    status: DetailItem;
+    /** `null` when empty: the line is not drawn then. */
+    payout_date: DetailItem | null;
+    delivered_at: DetailItem | null;
+  };
+  /** Only present with at least one warning (and not named in `hidden_parts` when absent). */
+  warning?: { label: string; background: "warning"; items: DetailWarning[] };
   overview: DetailSection;
   /** The 5 newest notes, pinned first; `count` of all of them. */
   notes?: DetailSection & { count: number | null; link: string; notes: Note[] };
   item: DetailSection & { ad: Reference | null };
-  transaction_breakdown: DetailSection & {
-    buyer: { label: string; items: DetailItem[] };
-    seller: { label: string; items: DetailItem[] };
-  };
+  transaction_breakdown: DetailSection & { buyer: DetailSide; seller: DetailSide };
   seller: DetailSection;
   buyer: DetailSection;
   shipments?: DetailTable;
   complaints?: DetailTable;
-  trustpilot: DetailSection;
+  /** Its own `items` is empty: status and invite button are in the two sides. */
+  trustpilot: DetailSection & { seller: DetailSide; buyer: DetailSide };
   hidden_parts: string[];
 }

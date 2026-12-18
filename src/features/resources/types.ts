@@ -71,6 +71,8 @@ export interface FieldOption {
   value: string;
   label: string;
   tone?: Tone;
+  /** How the option looks beyond its tone. `color` names a token of `GET /palette`. */
+  appearance?: { color?: string };
 }
 
 /** What is specific to a field's type. Always an object; unknown keys are ignored. */

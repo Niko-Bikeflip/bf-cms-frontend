@@ -1,7 +1,7 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
-import { ArrowUpRightIcon, PinIcon, SendIcon } from "lucide-react";
+import { Fragment, type ReactNode, useEffect } from "react";
+import { ArrowRightIcon, ArrowUpRightIcon, PinIcon, SendIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
@@ -13,12 +13,20 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useRecordScreen } from "@/features/resources/queries";
+import { usePalette, useRecordScreen } from "@/features/resources/queries";
 import type { FieldType, RecordScreenProps } from "@/features/resources/types";
 import { useFormat } from "@/i18n/use-format";
 import { isReference } from "@/lib/api/types";
 
-import type { CheckoutOperationsDetail, DetailAddress, DetailItem, DetailSection, DetailTable } from "../types";
+import type {
+  CheckoutOperationsDetail,
+  DetailAddress,
+  DetailItem,
+  DetailSection,
+  DetailSide,
+  DetailTable,
+  DetailWarning,
+} from "../types";
 
 type OpenRecord = RecordScreenProps["onOpenRecord"];
 
@@ -30,12 +38,16 @@ const PAIRED: ReadonlySet<string> = new Set(["seller", "buyer"]);
  * `cms/docs/checkout-workflow.md`): the sections of the Airtable interface, in the order
  * of `meta.layout`. Every section is a list of labelled items the backend has already
  * worked out (label, type, value, whether it can be changed), so this screen only lays
- * them out: label above value, three columns for Overview, Item and Trustpilot, stacked
- * fields for Seller and Buyer, two columns with a divider for the Transaction Breakdown.
+ * them out: label above value, three columns for Overview and Item, stacked fields for
+ * Seller and Buyer, two columns with a divider for the Transaction Breakdown and Trustpilot.
+ *
+ * The page opens with its own header block (the status as a large filled badge, under it
+ * the delivery and payout dates that have a value), since the drawer's header belongs to
+ * every resource. The Warning section only exists when the backend sends a warning.
  *
  * An item that is a field of the checkout is shown as the record page shows that field,
- * so the assignee, the export mark and the fields saved in place behave as everywhere
- * else. Parts and items the admin may not view are missing from the answer.
+ * so masking and the fields saved in place behave as everywhere else. Parts and items the
+ * admin may not view are missing from the answer.
  */
 export function CheckoutOperationsDetailScreen({
   contract,
@@ -129,23 +141,35 @@ export function CheckoutOperationsDetailScreen({
       </FieldCell>
     ));
 
+  /** Two blocks side by side with a divider, each with its own title; stacked where it is narrow. */
+  const sides = (blocks: (DetailSide | undefined)[]) => {
+    const shown = blocks.filter((side): side is DetailSide => Boolean(side));
+    return (
+      <div className="@container">
+        <div className="grid grid-cols-1 gap-y-6 @md:grid-cols-2 @md:divide-x">
+          {shown.map((side, index) => (
+            <div key={side.label} className={cn("flex min-w-0 flex-col gap-3", index === 0 ? "@md:pr-6" : "@md:pl-6")}>
+              <h4 className="text-sm font-medium">{side.label}</h4>
+              <FieldGrid columns={1}>{cells(side.items)}</FieldGrid>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const part = (key: string): ReactNode => {
     switch (key) {
       case "header":
-        return data.header.nova.url ? (
-          <div className="flex justify-end">
-            <FieldValue
-              field={{ name: "nova", type: "url", config: { link_label: data.header.nova.label } }}
-              value={data.header.nova.url}
-              variant="detail"
-            />
-          </div>
+        return <HeaderBlock header={data.header} />;
+      case "warning":
+        return data.warning && data.warning.items.length > 0 ? (
+          <WarningSection label={data.warning.label} warnings={data.warning.items} value={value} />
         ) : null;
       case "overview":
-      case "trustpilot":
-        return data[key] ? (
-          <Section section={data[key]}>
-            <FieldGrid>{cells(data[key].items)}</FieldGrid>
+        return data.overview ? (
+          <Section section={data.overview}>
+            <FieldGrid>{cells(data.overview.items)}</FieldGrid>
           </Section>
         ) : null;
       case "item": {
@@ -185,23 +209,16 @@ export function CheckoutOperationsDetailScreen({
           </Section>
         );
       }
-      case "transaction_breakdown": {
-        const breakdown = data.transaction_breakdown;
-        return breakdown ? (
-          <Section section={breakdown}>
-            <div className="@container">
-              <div className="grid grid-cols-1 gap-y-6 @md:grid-cols-2 @md:divide-x">
-                {[breakdown.buyer, breakdown.seller].map((side, index) => (
-                  <div key={side.label} className={cn("flex min-w-0 flex-col gap-3", index === 0 ? "@md:pr-6" : "@md:pl-6")}>
-                    <h4 className="text-sm font-medium">{side.label}</h4>
-                    <FieldGrid columns={1}>{cells(side.items)}</FieldGrid>
-                  </div>
-                ))}
-              </div>
-            </div>
+      case "transaction_breakdown":
+        return data.transaction_breakdown ? (
+          <Section section={data.transaction_breakdown}>
+            {sides([data.transaction_breakdown.buyer, data.transaction_breakdown.seller])}
           </Section>
         ) : null;
-      }
+      case "trustpilot":
+        return data.trustpilot ? (
+          <Section section={data.trustpilot}>{sides([data.trustpilot.seller, data.trustpilot.buyer])}</Section>
+        ) : null;
       case "seller":
       case "buyer":
         return data[key] ? (
@@ -257,6 +274,112 @@ export function CheckoutOperationsDetailScreen({
 
 function Dash() {
   return <span className="text-muted-foreground/60">—</span>;
+}
+
+/**
+ * The top of the page: the checkout's status as a large filled badge, aligned right, and
+ * under it the delivery date, then the payout date. A date without a value draws nothing
+ * at all (no label, no dash, no kept space), each line on its own. The record id is in the
+ * drawer's header and is not repeated here.
+ */
+function HeaderBlock({ header }: { header: CheckoutOperationsDetail["header"] }) {
+  const status = header.status;
+  const option = status?.options?.find((entry) => String(entry.value) === String(status.value));
+  const token = option?.appearance?.color;
+  const palette = usePalette(Boolean(token));
+  const color = token ? palette.data?.[token] : undefined;
+  const unknown = Boolean(token && palette.data && !color);
+
+  useEffect(() => {
+    // The backend's tests keep tokens inside the palette; one that still is not there is drawn from the tone.
+    if (unknown) console.warn(`Unknown colour token "${token}" on checkout status; drawn from its tone.`);
+  }, [unknown, token]);
+
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+      {header.nova.url ? (
+        <FieldValue
+          field={{ name: "nova", type: "url", config: { link_label: header.nova.label } }}
+          value={header.nova.url}
+          variant="detail"
+        />
+      ) : null}
+      <div className="ml-auto flex min-w-0 flex-col items-end gap-1.5">
+        {status && status.value !== null && status.value !== "" ? (
+          token && palette.isPending ? (
+            <Skeleton className="h-10 w-40" />
+          ) : (
+            <StatusBadge
+              variant="filled"
+              size="lg"
+              label={option?.label ?? String(status.value)}
+              tone={option?.tone}
+              color={color}
+            />
+          )
+        ) : null}
+        <HeaderDate item={header.delivered_at} />
+        <HeaderDate item={header.payout_date} />
+      </div>
+    </div>
+  );
+}
+
+function HeaderDate({ item }: { item: DetailItem | null | undefined }) {
+  const format = useFormat();
+  const iso = text(item?.value);
+  if (!item || !iso || Number.isNaN(new Date(iso).getTime())) return null;
+  return (
+    <p className="flex items-baseline gap-2 text-[0.8125rem] font-semibold whitespace-nowrap text-muted-foreground">
+      <span>{item.label}</span>
+      <time dateTime={iso} className="tabular-nums">
+        {item.type === "date" ? format.date(iso) : format.dateTime(iso)}
+      </time>
+    </p>
+  );
+}
+
+/**
+ * What the operator has to know before anything else, on amber. The page has this section
+ * only with at least one warning. A moved pickup date reads as the old date, struck out,
+ * then the new one.
+ */
+function WarningSection({
+  label,
+  warnings,
+  value,
+}: {
+  label: string;
+  warnings: DetailWarning[];
+  value: (item: DetailItem) => ReactNode;
+}) {
+  return (
+    <section aria-label={label} className="min-w-0 rounded-lg border border-tone-warning/50 bg-tone-warning/10 px-4 py-4">
+      <header className="mb-3 flex min-h-6 items-center gap-2">
+        <TriangleAlertIcon aria-hidden className="size-4 text-tone-warning" />
+        <h3 className="text-sm font-semibold tracking-tight">{label}</h3>
+      </header>
+      <ul className="flex flex-col divide-y divide-tone-warning/30">
+        {warnings.map((warning) => (
+          <li key={warning.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm first:pt-0 last:pb-0">
+            <span className="font-semibold">{warning.label}</span>
+            {warning.items.map((item, index) => {
+              const replaced = warning.key === "pickup_date_moved" && index < warning.items.length - 1;
+              return (
+                <Fragment key={item.key}>
+                  {index > 0 ? <ArrowRightIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+                  <span className="flex flex-wrap items-center gap-x-1.5">
+                    <span className="text-muted-foreground">{item.label}</span>
+                    {replaced ? <s className="flex items-center gap-x-1.5 decoration-1">{value(item)}</s> : value(item)}
+                  </span>
+                </Fragment>
+              );
+            })}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /** A titled section on its background: grey for every section, white for the notes. */

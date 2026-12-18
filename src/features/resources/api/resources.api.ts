@@ -1,7 +1,7 @@
 import type { AxiosRequestConfig } from "axios";
 
 import { api, type Envelope, getData } from "@/lib/api/client";
-import type { QueuedJob, RecordId } from "@/lib/api/types";
+import type { Palette, QueuedJob, RecordId } from "@/lib/api/types";
 
 import type {
   ActionPreview,
@@ -67,6 +67,12 @@ function toQuery(request: Record<string, unknown>): Record<string, unknown> {
 
 export function fetchResourceContract(resource: string): Promise<Contract> {
   return getData<Contract>(base(resource));
+}
+
+/** The colours an enum option can name in `appearance.color`. Every signed-in admin may read it. */
+export async function fetchPalette(): Promise<Palette> {
+  const data = await getData<{ tokens: Palette }>("/palette");
+  return data.tokens;
 }
 
 export async function fetchResourceRecords(

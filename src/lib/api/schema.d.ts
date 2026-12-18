@@ -773,6 +773,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/palette": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The colour tokens an enum option can name in appearance.color, with background and label colour per theme */
+        get: operations["cms.palette"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/permissions": {
         parameters: {
             query?: never;
@@ -2154,6 +2171,16 @@ export interface components {
             is_default: boolean;
             dropped: string[];
         };
+        ColorToken: {
+            light: {
+                background: string;
+                label: string;
+            };
+            dark: {
+                background: string;
+                label: string;
+            };
+        };
         NavigationNode: {
             key: string;
             /** @enum {unknown} */
@@ -2988,8 +3015,6 @@ export interface components {
         /** @description Body for creating a record. For an update send only the fields that change. */
         RecordInput_checkout_ops: {
             checkout: number | string | null;
-            /** Format: date */
-            original_pickup_date?: string | null;
             /** Format: date */
             reported_delivery_date?: string | null;
         };
@@ -4312,8 +4337,6 @@ export interface components {
             id: number | string;
             checkout?: components["schemas"]["Reference"] | null;
             /** Format: date */
-            original_pickup_date?: string | null;
-            /** Format: date */
             reported_delivery_date?: string | null;
             /** Format: date-time */
             imported_at?: string | null;
@@ -4526,6 +4549,8 @@ export interface components {
             offer_id?: string | null;
             /** Format: date-time */
             review_period_started_at?: string | null;
+            /** Format: date */
+            original_pickup_date?: string | null;
             ops?: components["schemas"]["Reference"] | null;
             complaints?: components["schemas"]["Reference"] | null;
             /** Format: date-time */
@@ -8664,6 +8689,41 @@ export interface operations {
             };
             /** @description Unknown resource or record */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "cms.palette": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            tokens: {
+                                [key: string]: components["schemas"]["ColorToken"];
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description No valid session */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
