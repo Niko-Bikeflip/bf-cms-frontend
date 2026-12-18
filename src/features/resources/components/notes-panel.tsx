@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useMemo, useRef, useState } from "react";
 import { PaperclipIcon, PencilIcon, PinIcon, PinOffIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { cn } from "cn";
 
 import { ErrorState } from "@/components/error-state";
 import { RichText } from "@/components/rich-text";
-import { RichTextEditor } from "@/components/rich-text-editor";
+import { RichTextEditor, type RichTextEditorHandle } from "@/components/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +16,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useFormat } from "@/i18n/use-format";
 import { useErrorToast } from "@/lib/api/use-error-message";
 import type { AdminRef, RecordId } from "@/lib/api/types";
-import { htmlToText } from "@/lib/sanitize-html";
+import { mentionIdsIn } from "@/lib/mentions";
+import { textToHtml } from "@/lib/sanitize-html";
 
 import { useCreateNote, useDeleteNote, usePinNote, useUpdateNote } from "../mutations";
 import { useNotes } from "../queries";
@@ -96,29 +97,89 @@ export function NotesPanel({ contract, recordId, onOpenRecord, draft }: NotesPan
   );
 }
 
-function MentionChips({ mentions, onRemove }: { mentions: AdminRef[]; onRemove?: (id: number) => void }) {
-  const t = useTranslations("resources.notes");
+/** Mentions that are not a token in the text: those of plain notes and of notes written before tokens. */
+function MentionChips({ mentions }: { mentions: AdminRef[] }) {
   if (mentions.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1">
       {mentions.map((mention) => (
-        <li key={mention.id} className="inline-flex items-center gap-1 rounded-full border bg-card py-0.5 pr-1 pl-2 text-xs">
+        <li key={mention.id} className="inline-flex items-center rounded-full border bg-card px-2 py-0.5 text-xs">
           @{mention.name}
-          {onRemove ? (
-            <button
-              type="button"
-              aria-label={t("removeMention", { name: mention.name })}
-              onClick={() => onRemove(mention.id)}
-              className="flex size-4 items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <XIcon className="size-3" />
-            </button>
-          ) : (
-            <span className="w-1" />
-          )}
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The editor of a rich note. Typing `@` (or the button under the text) opens the staff
+ * search; the chosen admin becomes a token in the body, and the note's `mentions` are read
+ * from those tokens when it is saved.
+ */
+function NoteEditor({
+  value,
+  onChange,
+  onSubmit,
+  disabled,
+  label,
+  children,
+  actions,
+}: {
+  value: string;
+  onChange: (html: string) => void;
+  onSubmit: () => void;
+  disabled: boolean;
+  label: string;
+  /** Shown between the text and the buttons. */
+  children?: ReactNode;
+  /** Buttons after the mention search. */
+  actions: ReactNode;
+}) {
+  const t = useTranslations("resources.notes");
+  const format = useFormat();
+  const editor = useRef<RichTextEditorHandle>(null);
+  const [picking, setPicking] = useState(false);
+  const full = useMemo(() => mentionIdsIn(value).length >= MAX_MENTIONS, [value]);
+
+  return (
+    <>
+      <RichTextEditor
+        ref={editor}
+        value={value}
+        compact
+        mentions
+        maxLength={MAX_BODY}
+        disabled={disabled}
+        aria-label={label}
+        onChange={onChange}
+        onSubmit={onSubmit}
+        onMentionKey={() => {
+          if (!full) setPicking(true);
+        }}
+      />
+      {value.length > MAX_BODY * 0.9 ? (
+        <p className="text-right font-mono text-xs text-muted-foreground">
+          {format.number(value.length)} / {format.number(MAX_BODY)}
+        </p>
+      ) : null}
+      {children}
+      <div className="flex flex-wrap items-center gap-2">
+        <StaffPicker
+          size="sm"
+          className="w-44"
+          value={null}
+          placeholder={t("mention")}
+          disabled={disabled || full}
+          open={picking}
+          onOpenChange={setPicking}
+          finalFocus={() => editor.current?.focus()}
+          onChange={(id, name) => {
+            if (typeof id === "number") editor.current?.insertMention(id, name ?? `#${id}`);
+          }}
+        />
+        {actions}
+      </div>
+    </>
   );
 }
 
@@ -128,10 +189,9 @@ function NoteComposer({ resource, recordId, draft }: { resource: string; recordI
   const toastError = useErrorToast();
   const create = useCreateNote(resource, recordId);
   const fileInput = useRef<HTMLInputElement>(null);
-  const [body, setBody] = useState(draft ?? "");
-  const [mentions, setMentions] = useState<AdminRef[]>([]);
+  // A draft is plain text; the editor works on HTML.
+  const [body, setBody] = useState(() => textToHtml(draft ?? ""));
   const [files, setFiles] = useState<File[]>([]);
-  const [rich, setRich] = useState(false);
 
   const addFiles = (list: FileList | null) => {
     const added = [...(list ?? [])];
@@ -144,15 +204,15 @@ function NoteComposer({ resource, recordId, draft }: { resource: string; recordI
     if (fileInput.current) fileInput.current.value = "";
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!body.trim()) return;
+  const submit = (event?: FormEvent) => {
+    event?.preventDefault();
+    const text = body.trim();
+    if (!text || create.isPending) return;
     create.mutate(
-      { body: body.trim(), format: rich ? "rich" : "plain", mentions: mentions.map((mention) => mention.id), attachments: files },
+      { body: text, format: "rich", mentions: mentionIdsIn(text), attachments: files },
       {
         onSuccess: () => {
           setBody("");
-          setMentions([]);
           setFiles([]);
         },
         onError: toastError,
@@ -162,89 +222,58 @@ function NoteComposer({ resource, recordId, draft }: { resource: string; recordI
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3">
-      {rich ? (
-        <RichTextEditor value={body} compact disabled={create.isPending} aria-label={t("placeholder")} onChange={setBody} />
-      ) : (
-        <Textarea
-          value={body}
-          maxLength={MAX_BODY}
-          rows={3}
-          placeholder={t("placeholder")}
-          aria-label={t("placeholder")}
-          disabled={create.isPending}
-          onChange={(event) => setBody(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) submit(event);
-          }}
-          className="bg-card"
-        />
-      )}
-      <MentionChips mentions={mentions} onRemove={(id) => setMentions(mentions.filter((mention) => mention.id !== id))} />
-      {files.length > 0 ? (
-        <ul className="flex flex-col gap-1 text-xs">
-          {files.map((file, index) => (
-            <li key={`${file.name}-${index}`} className="flex items-center gap-2">
-              <PaperclipIcon aria-hidden className="size-3 text-muted-foreground" />
-              <span className="min-w-0 flex-1 truncate">{file.name}</span>
-              <span className="font-mono text-muted-foreground">{format.fileSize(file.size)}</span>
-              <button
-                type="button"
-                aria-label={t("removeFile", { name: file.name })}
-                onClick={() => setFiles(files.filter((_, i) => i !== index))}
-                className="text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <XIcon className="size-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-2">
-        <StaffPicker
-          size="sm"
-          className="w-44"
-          value={null}
-          placeholder={t("mention")}
-          disabled={create.isPending || mentions.length >= MAX_MENTIONS}
-          onChange={(id, name) => {
-            if (typeof id !== "number" || mentions.some((mention) => mention.id === id)) return;
-            setMentions([...mentions, { id, name: name ?? `#${id}` }]);
-          }}
-        />
-        <input
-          ref={fileInput}
-          type="file"
-          multiple
-          hidden
-          accept={ACCEPTED_FILES}
-          onChange={(event) => addFiles(event.target.files)}
-        />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={create.isPending || files.length >= MAX_FILES}
-          onClick={() => fileInput.current?.click()}
-        >
-          <PaperclipIcon />
-          {t("attach")}
-        </Button>
-        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Checkbox
-            checked={rich}
-            disabled={create.isPending}
-            onCheckedChange={(checked) => {
-              // Text typed so far stays; switching back keeps the words and drops the formatting.
-              if (checked !== true) setBody(htmlToText(body));
-              setRich(checked === true);
-            }}
-          />
-          {t("formatting")}
-        </label>
-        <Button type="submit" size="sm" className="ml-auto" disabled={create.isPending || !body.trim()}>
-          {create.isPending ? t("adding") : t("add")}
-        </Button>
-      </div>
+      <NoteEditor
+        value={body}
+        onChange={setBody}
+        onSubmit={submit}
+        disabled={create.isPending}
+        label={t("placeholder")}
+        actions={
+          <>
+            <input
+              ref={fileInput}
+              type="file"
+              multiple
+              hidden
+              accept={ACCEPTED_FILES}
+              onChange={(event) => addFiles(event.target.files)}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={create.isPending || files.length >= MAX_FILES}
+              onClick={() => fileInput.current?.click()}
+            >
+              <PaperclipIcon />
+              {t("attach")}
+            </Button>
+            <Button type="submit" size="sm" className="ml-auto" disabled={create.isPending || !body.trim()}>
+              {create.isPending ? t("adding") : t("add")}
+            </Button>
+          </>
+        }
+      >
+        {files.length > 0 ? (
+          <ul className="flex flex-col gap-1 text-xs">
+            {files.map((file, index) => (
+              <li key={`${file.name}-${index}`} className="flex items-center gap-2">
+                <PaperclipIcon aria-hidden className="size-3 text-muted-foreground" />
+                <span className="min-w-0 flex-1 truncate">{file.name}</span>
+                <span className="font-mono text-muted-foreground">{format.fileSize(file.size)}</span>
+                <button
+                  type="button"
+                  aria-label={t("removeFile", { name: file.name })}
+                  onClick={() => setFiles(files.filter((_, i) => i !== index))}
+                  className="text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </NoteEditor>
     </form>
   );
 }
@@ -275,6 +304,35 @@ function NoteItem({
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [body, setBody] = useState(note.body);
+  const rich = note.format === "rich";
+  const tokens = useMemo(() => (rich ? mentionIdsIn(note.body) : []), [rich, note.body]);
+  // Mentions without a token in the text (plain notes, notes from before tokens).
+  const untokened = note.mentions.filter((mention) => !tokens.includes(mention.id));
+  const save = (event?: FormEvent) => {
+    event?.preventDefault();
+    const text = body.trim();
+    if (!text || update.isPending) return;
+    update.mutate(
+      {
+        noteId: note.id,
+        // A rich note's mentions follow its tokens, so a removed token is no longer a mention.
+        input: rich
+          ? { body: text, format: note.format, mentions: [...mentionIdsIn(text), ...untokened.map((mention) => mention.id)] }
+          : { body: text, format: note.format },
+      },
+      { onSuccess: () => setEditing(false), onError: toastError },
+    );
+  };
+  const editButtons = (
+    <span className="ml-auto flex gap-2">
+      <Button type="button" variant="outline" size="sm" onClick={() => setEditing(false)}>
+        {tCommon("cancel")}
+      </Button>
+      <Button type="submit" size="sm" disabled={update.isPending || !body.trim()}>
+        {tCommon("save")}
+      </Button>
+    </span>
+  );
   const busy = update.isPending || remove.isPending || pin.isPending;
   const iconButton =
     "flex size-6 items-center justify-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-3.5";
@@ -344,27 +402,27 @@ function NoteItem({
       </header>
 
       {editing ? (
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            update.mutate(
-              { noteId: note.id, input: { body: body.trim(), format: note.format } },
-              { onSuccess: () => setEditing(false), onError: toastError },
-            );
-          }}
-        >
-          <Textarea value={body} maxLength={MAX_BODY} rows={3} onChange={(event) => setBody(event.target.value)} aria-label={t("edit")} />
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setEditing(false)}>
-              {tCommon("cancel")}
-            </Button>
-            <Button type="submit" size="sm" disabled={update.isPending || !body.trim()}>
-              {tCommon("save")}
-            </Button>
-          </div>
+        <form className="flex flex-col gap-2" onSubmit={save}>
+          {rich ? (
+            <NoteEditor value={body} onChange={setBody} onSubmit={save} disabled={update.isPending} label={t("edit")} actions={editButtons} />
+          ) : (
+            // A plain note stays plain text.
+            <>
+              <Textarea
+                value={body}
+                maxLength={MAX_BODY}
+                rows={3}
+                onChange={(event) => setBody(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) save(event);
+                }}
+                aria-label={t("edit")}
+              />
+              <div className="flex">{editButtons}</div>
+            </>
+          )}
         </form>
-      ) : note.format === "rich" ? (
+      ) : rich ? (
         <RichText html={note.body} />
       ) : (
         // Plain notes are text, never HTML.
@@ -388,9 +446,9 @@ function NoteItem({
         </div>
       ) : null}
 
-      {note.mentions.length > 0 ? (
+      {untokened.length > 0 ? (
         <div className="mt-2">
-          <MentionChips mentions={note.mentions} />
+          <MentionChips mentions={untokened} />
         </div>
       ) : null}
       {note.attachments.length > 0 ? (

@@ -27,6 +27,10 @@ interface StaffPickerProps extends PickerBaseProps {
   allowMe?: boolean;
   clearable?: boolean;
   placeholder?: string;
+  /** Opens and closes the list from outside; see `SearchPicker`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  finalFocus?: () => void;
 }
 
 /** Picks a staff member from `GET /staff`. */
@@ -37,13 +41,14 @@ export function StaffPicker({
   allowMe = false,
   clearable = false,
   placeholder,
+  open,
   ...rest
 }: StaffPickerProps) {
   const t = useTranslations("resources.pickers");
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(false);
   const [pickedLabel, setPickedLabel] = useState<string | null>(null);
-  const staff = useStaff(query, active);
+  const staff = useStaff(query, active || open === true);
 
   const options: PickerOption[] = (staff.data ?? []).map((member) => ({
     value: String(member.id),
@@ -55,6 +60,7 @@ export function StaffPicker({
   return (
     <SearchPicker
       {...rest}
+      open={open}
       selectedLabel={label}
       selectedValue={value === null ? null : String(value)}
       options={options}

@@ -35,6 +35,11 @@ interface SearchPickerProps {
   className?: string;
   /** Replaces the default trigger content. */
   children?: ReactNode;
+  /** Opens and closes the list from outside, e.g. when `@` is typed in an editor. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Where the focus goes when the list closes, instead of back to the trigger. */
+  finalFocus?: () => void;
 }
 
 const SEARCH_DEBOUNCE_MS = 250;
@@ -60,9 +65,13 @@ export function SearchPicker({
   size = "default",
   className,
   children,
+  open: openFromOutside,
+  onOpenChange,
+  finalFocus,
 }: SearchPickerProps) {
   const t = useTranslations("common");
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openFromOutside ?? ownOpen;
   const [query, setQuery] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -76,6 +85,16 @@ export function SearchPicker({
     timer.current = setTimeout(() => onSearch(next.trim()), SEARCH_DEBOUNCE_MS);
   };
 
+  // Both ways leave an empty search behind, so a list opened from outside starts clean.
+  const setOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+    if (!next && query === "") return;
+    if (timer.current) clearTimeout(timer.current);
+    setQuery("");
+    onSearch("");
+  };
+
   const choose = (option: PickerOption) => {
     onSelect(option);
     setOpen(false);
@@ -84,16 +103,7 @@ export function SearchPicker({
   const all = [...pinned, ...options.filter((option) => !pinned.some((entry) => entry.value === option.value))];
 
   return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (next) {
-          setQuery("");
-          onSearch("");
-        }
-      }}
-    >
+    <Popover open={open} onOpenChange={setOpen}>
       <div className={cn("relative flex min-w-0", className)}>
         <PopoverTrigger
           id={id}
@@ -124,7 +134,18 @@ export function SearchPicker({
           </button>
         ) : null}
       </div>
-      <PopoverContent align="start" className="w-72 gap-1.5 p-1.5">
+      <PopoverContent
+        align="start"
+        className="w-72 gap-1.5 p-1.5"
+        finalFocus={
+          finalFocus
+            ? () => {
+                finalFocus();
+                return false;
+              }
+            : undefined
+        }
+      >
         <div className="relative">
           <SearchIcon className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <input

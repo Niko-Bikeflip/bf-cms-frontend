@@ -4,8 +4,11 @@
  * The backend already sanitises rich text on save; this is the second line of defence the
  * docs ask for ("render it with the same care as any user HTML"). Everything that is not a
  * known formatting tag is unwrapped, every attribute except safe links and images is
- * dropped. Browser only: it returns an empty string on the server.
+ * dropped. A mention token of a note becomes a `data-mention` span, not a link. Browser
+ * only: it returns an empty string on the server.
  */
+
+import { mentionIdOf } from "@/lib/mentions";
 
 const ALLOWED_TAGS = new Set([
   "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "code", "pre",
@@ -44,6 +47,14 @@ function clean(node: Node, document: Document) {
       element.replaceWith(...element.childNodes);
       continue;
     }
+    const mention = tag === "a" ? mentionIdOf(element.getAttribute("href")) : null;
+    if (mention !== null) {
+      const token = document.createElement("span");
+      token.setAttribute("data-mention", String(mention));
+      token.textContent = element.textContent;
+      element.replaceWith(token);
+      continue;
+    }
     for (const attribute of [...element.attributes]) {
       const name = attribute.name.toLowerCase();
       const keep =
@@ -69,6 +80,16 @@ export function sanitizeHtml(html: string): string {
   const document = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   clean(document.body, document);
   return document.body.innerHTML;
+}
+
+/** Plain text as HTML for the rich editor: one paragraph per line. */
+export function textToHtml(text: string): string {
+  const escape = (line: string) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "")
+    .map((line) => `<p>${escape(line)}</p>`)
+    .join("");
 }
 
 /** The text of an HTML fragment, for previews in table cells. */

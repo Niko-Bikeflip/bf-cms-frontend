@@ -337,7 +337,6 @@
       "add": "Add note",
       "adding": "Adding…",
       "mention": "Mention someone",
-      "removeMention": "Remove mention of {name}",
       "attach": "Attach files",
       "removeFile": "Remove {name}",
       "fileTooLarge": "A file can be at most {size}.",
@@ -354,8 +353,7 @@
       "unpin": "Unpin",
       "edit": "Edit note",
       "delete": "Delete note",
-      "deleteConfirm": "Delete this note? The history keeps that it was deleted.",
-      "formatting": "Formatting"
+      "deleteConfirm": "Delete this note? The history keeps that it was deleted."
     },
     "filters": {
       "title": "Filter",

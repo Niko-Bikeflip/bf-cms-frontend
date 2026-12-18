@@ -337,7 +337,6 @@
       "add": "Notiz hinzufügen",
       "adding": "Wird hinzugefügt…",
       "mention": "Jemanden erwähnen",
-      "removeMention": "Erwähnung von {name} entfernen",
       "attach": "Dateien anhängen",
       "removeFile": "{name} entfernen",
       "fileTooLarge": "Eine Datei darf höchstens {size} groß sein.",
@@ -354,8 +353,7 @@
       "unpin": "Lösen",
       "edit": "Notiz bearbeiten",
       "delete": "Notiz löschen",
-      "deleteConfirm": "Diese Notiz löschen? Im Verlauf bleibt vermerkt, dass sie gelöscht wurde.",
-      "formatting": "Formatierung"
+      "deleteConfirm": "Diese Notiz löschen? Im Verlauf bleibt vermerkt, dass sie gelöscht wurde."
     },
     "filters": {
       "title": "Filter",

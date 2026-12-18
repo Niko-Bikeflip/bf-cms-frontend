@@ -337,7 +337,6 @@
       "add": "Aggiungi nota",
       "adding": "Aggiunta…",
       "mention": "Menziona qualcuno",
-      "removeMention": "Rimuovi la menzione di {name}",
       "attach": "Allega file",
       "removeFile": "Rimuovi {name}",
       "fileTooLarge": "Un file può essere al massimo di {size}.",
@@ -354,8 +353,7 @@
       "unpin": "Rimuovi",
       "edit": "Modifica nota",
       "delete": "Elimina nota",
-      "deleteConfirm": "Eliminare questa nota? La cronologia conserva l'eliminazione.",
-      "formatting": "Formattazione"
+      "deleteConfirm": "Eliminare questa nota? La cronologia conserva l'eliminazione."
     },
     "filters": {
       "title": "Filtro",

@@ -337,7 +337,6 @@
       "add": "Ajouter la note",
       "adding": "Ajout…",
       "mention": "Mentionner quelqu'un",
-      "removeMention": "Retirer la mention de {name}",
       "attach": "Joindre des fichiers",
       "removeFile": "Retirer {name}",
       "fileTooLarge": "Un fichier ne peut pas dépasser {size}.",
@@ -354,8 +353,7 @@
       "unpin": "Désépingler",
       "edit": "Modifier la note",
       "delete": "Supprimer la note",
-      "deleteConfirm": "Supprimer cette note ? L'historique conserve la trace de la suppression.",
-      "formatting": "Mise en forme"
+      "deleteConfirm": "Supprimer cette note ? L'historique conserve la trace de la suppression."
     },
     "filters": {
       "title": "Filtre",

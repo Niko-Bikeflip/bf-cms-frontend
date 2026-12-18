@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { type Ref, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -23,6 +23,14 @@ import {
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
+import { HtmlLimit, Mention } from "./rich-text-extensions";
+
+export interface RichTextEditorHandle {
+  focus: () => void;
+  /** Puts a mention token at the cursor; it replaces an `@` typed just before it. */
+  insertMention: (id: number, label: string) => void;
+}
+
 interface RichTextEditorProps {
   /** HTML. The backend sanitises it again on save and returns it as saved. */
   value: string;
@@ -32,6 +40,15 @@ interface RichTextEditorProps {
   invalid?: boolean;
   /** Smaller minimum height, for notes. */
   compact?: boolean;
+  /** Most characters of the HTML; more cannot be typed or pasted. */
+  maxLength?: number;
+  /** Called on Cmd/Ctrl+Enter, which then no longer breaks the line. */
+  onSubmit?: () => void;
+  /** Keeps mention tokens (notes only). */
+  mentions?: boolean;
+  /** Called when `@` is typed where a mention can start, to open the staff search. */
+  onMentionKey?: () => void;
+  ref?: Ref<RichTextEditorHandle>;
   "aria-label"?: string;
   "aria-describedby"?: string;
 }
@@ -44,6 +61,7 @@ const EXTENSIONS = [
     link: { openOnClick: false, autolink: true, HTMLAttributes: { rel: "noopener noreferrer nofollow" } },
   }),
 ];
+const EXTENSIONS_WITH_MENTIONS = [...EXTENSIONS, Mention];
 
 /** An empty document is saved as no text, not as an empty paragraph. */
 function toHtml(editor: Editor) {
@@ -61,11 +79,25 @@ export function RichTextEditor({
   disabled = false,
   invalid = false,
   compact = false,
+  maxLength,
+  onSubmit,
+  mentions = false,
+  onMentionKey,
+  ref,
   ...aria
 }: RichTextEditorProps) {
   const t = useTranslations("editor");
+  const extensions = useMemo(() => {
+    const base = mentions ? EXTENSIONS_WITH_MENTIONS : EXTENSIONS;
+    return maxLength ? [...base, HtmlLimit.configure({ limit: maxLength })] : base;
+  }, [mentions, maxLength]);
+  // The editor is built once; its key handlers read the callbacks of the latest render.
+  const handlers = useRef({ onSubmit, onMentionKey });
+  useEffect(() => {
+    handlers.current = { onSubmit, onMentionKey };
+  });
   const editor = useEditor({
-    extensions: EXTENSIONS,
+    extensions,
     content: value,
     editable: !disabled,
     // The page is prerendered without a document; the editor mounts in the browser.
@@ -80,8 +112,23 @@ export function RichTextEditor({
         class: cn(
           "max-w-none px-3 py-2 text-sm leading-relaxed outline-none",
           compact ? "min-h-20" : "min-h-36",
-          "[&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded-sm [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.8125rem] [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-medium [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[0.8125rem] [&_ul]:list-disc [&_ul]:pl-5",
+          "[&_a]:underline [&_a]:underline-offset-4 [&_a.mention]:rounded-sm [&_a.mention]:bg-muted [&_a.mention]:px-1 [&_a.mention]:font-medium [&_a.mention]:no-underline [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded-sm [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.8125rem] [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_h4]:font-medium [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[0.8125rem] [&_ul]:list-disc [&_ul]:pl-5",
         ),
+      },
+      handleKeyDown: (_view, event) => {
+        const submit = handlers.current.onSubmit;
+        if (!submit || event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return false;
+        submit();
+        return true;
+      },
+      handleTextInput: (view, from, _to, text) => {
+        const open = handlers.current.onMentionKey;
+        if (open && text === "@") {
+          // Only at the start of a word, so an email address does not open the search.
+          const before = view.state.doc.textBetween(Math.max(0, from - 1), from, "\n", " ");
+          if (before === "" || /\s/.test(before)) setTimeout(open, 0);
+        }
+        return false;
       },
     },
     onUpdate: ({ editor: current }) => onChange(toHtml(current)),
@@ -95,6 +142,29 @@ export function RichTextEditor({
   useEffect(() => {
     editor?.setEditable(!disabled);
   }, [editor, disabled]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => {
+        editor?.commands.focus();
+      },
+      insertMention: (id, label) => {
+        if (!editor) return;
+        const { from, to } = editor.state.selection;
+        const typed = from > 0 && editor.state.doc.textBetween(from - 1, from) === "@";
+        editor
+          .chain()
+          .focus()
+          .insertContentAt({ from: typed ? from - 1 : from, to }, [
+            { type: Mention.name, attrs: { id, label } },
+            { type: "text", text: " " },
+          ])
+          .run();
+      },
+    }),
+    [editor],
+  );
 
   const setLink = () => {
     if (!editor) return;
