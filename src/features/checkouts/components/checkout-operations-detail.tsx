@@ -8,13 +8,14 @@ import { cn } from "cn";
 import { ErrorState } from "@/components/error-state";
 import { FieldCell, FieldGrid } from "@/components/resource/field-grid";
 import { FieldValue } from "@/components/resource/field-value";
+import { NoteGroups, NoteSourceButton } from "@/components/resource/note-groups";
 import { RichText } from "@/components/rich-text";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePalette, useRecordScreen } from "@/features/resources/queries";
-import type { FieldType, RecordScreenProps } from "@/features/resources/types";
+import type { Contract, FieldType, RecordScreenProps } from "@/features/resources/types";
 import { useFormat } from "@/i18n/use-format";
 import { isReference } from "@/lib/api/types";
 
@@ -229,7 +230,7 @@ export function CheckoutOperationsDetailScreen({
       case "notes":
         return data.notes ? (
           <Section section={data.notes} count={data.notes.count ?? undefined}>
-            <NotesPreview notes={data.notes.notes} count={data.notes.count} />
+            <NotesPreview contract={contract} notes={data.notes.notes} count={data.notes.count} onOpenRecord={onOpenRecord} />
           </Section>
         ) : null;
       case "shipments":
@@ -459,16 +460,33 @@ function AddressCard({ item, onOpenRecord }: { item: DetailItem; onOpenRecord: O
   );
 }
 
-/** The newest notes, to read. They are written, pinned and read in full in the Notes tab. */
-function NotesPreview({ notes, count }: { notes: NonNullable<CheckoutOperationsDetail["notes"]>["notes"]; count: number | null }) {
+/**
+ * The newest notes, to read, divided by source as in the Notes tab. They are written,
+ * pinned and read in full there.
+ */
+function NotesPreview({
+  contract,
+  notes,
+  count,
+  onOpenRecord,
+}: {
+  contract: Contract;
+  notes: NonNullable<CheckoutOperationsDetail["notes"]>["notes"];
+  count: number | null;
+  onOpenRecord: OpenRecord;
+}) {
   const t = useTranslations("checkouts.operationsDetail");
   const format = useFormat();
 
   if (notes.length === 0) return <p className="text-sm text-muted-foreground">{t("noNotes")}</p>;
   return (
     <div className="flex flex-col gap-3">
-      <ul className="flex flex-col divide-y">
-        {notes.map((note) => (
+      <NoteGroups
+        contract={contract}
+        notes={notes}
+        className="gap-4"
+        listClassName="flex flex-col divide-y"
+        renderNote={(note) => (
           <li key={note.id} className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">{note.author?.name ?? "—"}</span>
@@ -479,6 +497,7 @@ function NotesPreview({ notes, count }: { notes: NonNullable<CheckoutOperationsD
                   {t("pinned")}
                 </span>
               ) : null}
+              <NoteSourceButton note={note} onOpenRecord={onOpenRecord} className="ml-auto" />
             </div>
             {note.format === "rich" ? (
               <RichText html={note.body} />
@@ -486,8 +505,8 @@ function NotesPreview({ notes, count }: { notes: NonNullable<CheckoutOperationsD
               <p className="text-sm break-words whitespace-pre-wrap">{note.body}</p>
             )}
           </li>
-        ))}
-      </ul>
+        )}
+      />
       <p className="text-xs text-muted-foreground">
         {count !== null && count > notes.length ? t("notesShown", { shown: notes.length, count }) : t("notesHint")}
       </p>

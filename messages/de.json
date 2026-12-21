@@ -349,6 +349,7 @@
       "unknownAuthor": "Unbekannt",
       "edited": "bearbeitet",
       "pinned": "Angeheftet",
+      "openSource": "Datensatz öffnen, zu dem diese Notiz gehört ({label})",
       "pin": "Für alle anheften",
       "unpin": "Lösen",
       "edit": "Notiz bearbeiten",

@@ -22,6 +22,7 @@ import { textToHtml } from "@/lib/sanitize-html";
 import { useCreateNote, useDeleteNote, usePinNote, useUpdateNote } from "../mutations";
 import { useNotes } from "../queries";
 import type { Contract, Note } from "../types";
+import { NoteGroups, NoteSourceButton } from "@/components/resource/note-groups";
 import { StaffPicker } from "@/components/resource/pickers";
 
 /** Limits of the API (`conventions.md`, Notes). */
@@ -41,7 +42,8 @@ interface NotesPanelProps {
 
 /**
  * Shared notes of a record: pinned first, then newest. The feed also holds the notes of
- * linked records, marked with where they come from. Only the author may edit or delete.
+ * linked records; it is divided by where the notes come from, the record's own first.
+ * Only the author may edit or delete.
  */
 export function NotesPanel({ contract, recordId, onOpenRecord, draft }: NotesPanelProps) {
   const t = useTranslations("resources.notes");
@@ -74,8 +76,11 @@ export function NotesPanel({ contract, recordId, onOpenRecord, draft }: NotesPan
           <p className="mt-1 text-sm text-muted-foreground">{t("emptyHint")}</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {entries.map((note) => (
+        <NoteGroups
+          contract={contract}
+          notes={entries}
+          listClassName="flex flex-col gap-3"
+          renderNote={(note) => (
             <NoteItem
               key={note.id}
               resource={contract.key}
@@ -84,8 +89,8 @@ export function NotesPanel({ contract, recordId, onOpenRecord, draft }: NotesPan
               canWrite={canWrite}
               onOpenRecord={onOpenRecord}
             />
-          ))}
-        </ul>
+          )}
+        />
       )}
 
       {notes.hasNextPage ? (
@@ -349,16 +354,9 @@ function NoteItem({
             {t("pinned")}
           </span>
         ) : null}
-        {note.origin ? (
-          <button
-            type="button"
-            onClick={() => note.origin && onOpenRecord(note.origin.resource, note.origin.record_id)}
-            className="rounded-sm border px-1.5 py-0.5 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {note.origin.label}
-          </button>
-        ) : null}
         <span className="ml-auto flex items-center gap-0.5">
+          {/* The group heading names the source; this opens the record the note is on. */}
+          <NoteSourceButton note={note} onOpenRecord={onOpenRecord} />
           {canWrite ? (
             <button
               type="button"

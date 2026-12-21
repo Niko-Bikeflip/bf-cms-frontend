@@ -349,6 +349,7 @@
       "unknownAuthor": "Unknown",
       "edited": "edited",
       "pinned": "Pinned",
+      "openSource": "Open the record this note is on ({label})",
       "pin": "Pin for everyone",
       "unpin": "Unpin",
       "edit": "Edit note",

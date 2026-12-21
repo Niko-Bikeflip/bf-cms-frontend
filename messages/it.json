@@ -349,6 +349,7 @@
       "unknownAuthor": "Sconosciuto",
       "edited": "modificata",
       "pinned": "Fissata",
+      "openSource": "Apri il record a cui appartiene questa nota ({label})",
       "pin": "Fissa per tutti",
       "unpin": "Rimuovi",
       "edit": "Modifica nota",

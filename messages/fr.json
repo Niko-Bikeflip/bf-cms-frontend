@@ -349,6 +349,7 @@
       "unknownAuthor": "Inconnu",
       "edited": "modifiée",
       "pinned": "Épinglée",
+      "openSource": "Ouvrir l'enregistrement auquel appartient cette note ({label})",
       "pin": "Épingler pour tous",
       "unpin": "Désépingler",
       "edit": "Modifier la note",
